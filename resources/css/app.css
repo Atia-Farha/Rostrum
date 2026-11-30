@@ -170,8 +170,8 @@
         border: 2px solid transparent;
         background-clip: padding-box;
         transition:
-            background-color 0.15s ease,
-            border-color 0.15s ease;
+            background-color 0.5s ease,
+            border-color 0.5s ease;
     }
 
     ::-webkit-scrollbar-thumb:hover {
@@ -208,8 +208,8 @@
         color: var(--color-accent);
         text-decoration: none;
         transition:
-            color 0.15s ease,
-            opacity 0.15s ease;
+            color 0.5s ease,
+            opacity 0.5s ease;
     }
 
     a:hover {
@@ -264,7 +264,7 @@
         padding: 0.4rem;
         border-radius: var(--radius);
         cursor: pointer;
-        transition: background-color 0.15s ease, border-color 0.15s ease;
+        transition: background-color 0.5s ease, border-color 0.5s ease;
     }
 
     .nav-toggle:hover {
@@ -382,7 +382,7 @@
         font-size: 0.875rem;
         cursor: pointer;
         border: 1px solid transparent;
-        transition: all 0.15s ease;
+        transition: all 0.5s ease;
         text-decoration: none;
         white-space: nowrap !important;
     }
@@ -548,7 +548,7 @@
         padding: 0.4rem 0.65rem;
         border-radius: var(--radius);
         white-space: nowrap;
-        transition: color 0.15s ease, background-color 0.15s ease;
+        transition: color 0.5s ease, background-color 0.5s ease;
     }
 
     .nav-main-link:hover {
@@ -597,7 +597,7 @@
         font-weight: 600;
         font-family: inherit;
         cursor: pointer;
-        transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+        transition: border-color 0.5s ease, background 0.5s ease, color 0.5s ease;
         max-width: 190px;
     }
 
@@ -695,7 +695,7 @@
         text-align: left;
         text-decoration: none;
         cursor: pointer;
-        transition: background 0.15s ease, color 0.15s ease;
+        transition: background 0.5s ease, color 0.5s ease;
     }
 
     .nav-account-link:hover {
@@ -829,6 +829,67 @@
         .landing-badge img {
             width: 150px;
         }
+
+        .landing-hero {
+            padding-top: clamp(2rem, 6vw, 3rem);
+            padding-bottom: clamp(2.5rem, 6vw, 4rem);
+        }
+
+        .landing-hero-title {
+            font-size: clamp(1.75rem, 5.5vw, 2.5rem);
+            line-height: 1.15;
+        }
+
+        .landing-hero-sub {
+            font-size: 0.9rem;
+            line-height: 1.65;
+            margin-bottom: 1.5rem;
+        }
+
+        .landing-hero-actions {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.625rem;
+            margin-bottom: 2rem;
+        }
+
+        .landing-hero-actions .landing-btn-primary,
+        .landing-hero-actions .landing-btn-secondary {
+            width: 100%;
+            justify-content: center;
+            padding: 0.875rem 1.5rem;
+        }
+
+        .landing-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .landing-stat {
+            text-align: center;
+        }
+
+        .landing-stat-value {
+            font-size: 1.25rem;
+        }
+
+        .landing-stat-label {
+            font-size: 0.62rem;
+        }
+    }
+
+    @media (max-width: 400px) {
+        .landing-stats {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        .landing-hero-actions .landing-btn-primary,
+        .landing-hero-actions .landing-btn-secondary {
+            padding: 0.75rem 1.25rem;
+            font-size: 0.825rem;
+        }
     }
 
     .landing-display {
@@ -906,7 +967,7 @@
         background: #4f5edd;
         border: 1px solid #3d4bc9;
         border-radius: var(--landing-radius);
-        transition: background 0.15s ease;
+        transition: background 0.5s ease;
         text-decoration: none;
     }
 
@@ -927,7 +988,7 @@
         background: transparent;
         border: 1px solid var(--landing-border);
         border-radius: var(--landing-radius);
-        transition: border-color 0.15s ease, color 0.15s ease;
+        transition: border-color 0.5s ease, color 0.5s ease;
         text-decoration: none;
     }
 
@@ -1186,10 +1247,10 @@
         border: 1px solid var(--landing-border);
         border-radius: var(--radius-lg);
         padding: 1.75rem 1.5rem;
-        transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1),
-                    border-color 0.35s cubic-bezier(0.25, 1, 0.5, 1),
-                    box-shadow 0.35s cubic-bezier(0.25, 1, 0.5, 1),
-                    background-color 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+        transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+                    border-color 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+                    box-shadow 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+                    background-color 0.5s cubic-bezier(0.25, 1, 0.5, 1);
         position: relative;
         overflow: hidden;
         will-change: transform, border-color, box-shadow;
@@ -1227,37 +1288,13 @@
         background: rgba(99, 102, 241, 0.1);
         border: 1px solid rgba(99, 102, 241, 0.25);
         color: #818cf8;
-        transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1),
-                    background-color 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+        transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+                    background-color 0.5s cubic-bezier(0.25, 1, 0.5, 1);
     }
 
     .landing-bento-card:hover .landing-bento-icon {
         transform: scale(1.06);
         background: rgba(99, 102, 241, 0.18);
-    }
-
-    .landing-bento-icon--sky {
-        background: rgba(56, 189, 248, 0.1);
-        border-color: rgba(56, 189, 248, 0.25);
-        color: #38bdf8;
-    }
-
-    .landing-bento-icon--purple {
-        background: rgba(168, 85, 247, 0.1);
-        border-color: rgba(168, 85, 247, 0.25);
-        color: #c084fc;
-    }
-
-    .landing-bento-icon--green {
-        background: rgba(34, 197, 94, 0.1);
-        border-color: rgba(34, 197, 94, 0.25);
-        color: #4ade80;
-    }
-
-    .landing-bento-icon--amber {
-        background: rgba(245, 158, 11, 0.1);
-        border-color: rgba(245, 158, 11, 0.25);
-        color: #fbbf24;
     }
 
     .landing-bento-title {
@@ -1295,7 +1332,7 @@
         border: 1px solid var(--landing-border);
         color: #7b91b3;
         background: transparent;
-        transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
     }
 
     .landing-persona-chip.is-highlight {
@@ -1322,9 +1359,9 @@
         background: var(--landing-surface);
         border: 1px solid var(--landing-border);
         border-radius: var(--radius-lg);
-        transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1),
-                    border-color 0.35s cubic-bezier(0.25, 1, 0.5, 1),
-                    box-shadow 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+        transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+                    border-color 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+                    box-shadow 0.5s cubic-bezier(0.25, 1, 0.5, 1);
         will-change: transform, border-color, box-shadow;
     }
 
@@ -1380,9 +1417,9 @@
         border: 1px solid var(--landing-border);
         border-radius: var(--radius-lg);
         text-align: center;
-        transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1),
-                    border-color 0.35s cubic-bezier(0.25, 1, 0.5, 1),
-                    box-shadow 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+        transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+                    border-color 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+                    box-shadow 0.5s cubic-bezier(0.25, 1, 0.5, 1);
         will-change: transform, border-color, box-shadow;
     }
 
@@ -1440,7 +1477,7 @@
 
     /* Hero Buttons Hover */
     .landing-btn-primary {
-        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, box-shadow 0.2s ease !important;
+        transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.5s ease, box-shadow 0.5s ease !important;
     }
     .landing-btn-primary:hover {
         transform: translateY(-2px);
@@ -1448,7 +1485,7 @@
     }
 
     .landing-btn-secondary {
-        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease !important;
+        transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.5s ease, background-color 0.5s ease, color 0.5s ease !important;
     }
     .landing-btn-secondary:hover {
         transform: translateY(-2px);
@@ -1457,7 +1494,7 @@
 
     /* Mockup hover effect */
     .landing-mockup-card {
-        transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        transition: transform 0.5s ease, box-shadow 0.5s ease, border-color 0.5s ease;
     }
     .landing-mockup-card:hover {
         transform: translateY(-3px);
@@ -1531,7 +1568,7 @@
         font-weight: 700;
         letter-spacing: 0.11em;
         text-transform: uppercase;
-        color: var(--color-text-dim);
+        color: var(--color-text);
         margin: 0 0 0.9rem;
     }
 
@@ -1548,7 +1585,7 @@
         font-size: 0.83rem;
         color: var(--color-text-muted);
         text-decoration: none;
-        transition: color 0.15s ease;
+        transition: color 0.5s ease;
     }
 
     .landing-footer-list a:hover {
@@ -1567,7 +1604,7 @@
         color: var(--color-text-muted);
         cursor: pointer;
         text-align: left;
-        transition: color 0.15s ease;
+        transition: color 0.5s ease;
     }
 
     .landing-footer-link-button:hover {
@@ -1579,7 +1616,8 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        justify-content: space-between;
+        justify-content: center;
+		text-align: center;
         gap: 0.75rem;
         padding-top: 1.5rem;
         padding-bottom: 1.75rem;
@@ -1690,7 +1728,7 @@
         left: 0.85rem;
         color: var(--form-icon);
         pointer-events: none;
-        transition: color 0.15s ease;
+        transition: color 0.5s ease;
     }
 
     .form-input {
@@ -1704,9 +1742,9 @@
         padding: 0.72rem 0.85rem 0.72rem 2.6rem;
         outline: none;
         transition:
-            border-color 0.15s ease,
-            box-shadow 0.15s ease,
-            background-color 0.15s ease;
+            border-color 0.5s ease,
+            box-shadow 0.5s ease,
+            background-color 0.5s ease;
         box-sizing: border-box;
     }
 
@@ -1754,7 +1792,7 @@
         border-radius: var(--radius);
         color: var(--form-dim);
         cursor: pointer;
-        transition: color 0.15s ease, background-color 0.15s ease;
+        transition: color 0.5s ease, background-color 0.5s ease;
     }
 
     .form-reveal:hover {
@@ -1863,7 +1901,7 @@
         font-size: 0.73rem;
         font-weight: 600;
         color: var(--form-dim);
-        transition: color 0.2s ease;
+        transition: color 0.5s ease;
     }
 
     /* The count is a quiet chip, not a badge — it states a ratio, it does
@@ -1880,7 +1918,7 @@
         border: 1px solid var(--form-border);
         border-radius: 999px;
         padding: 0.05rem 0.45rem;
-        transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+        transition: color 0.5s ease, background-color 0.5s ease, border-color 0.5s ease;
     }
 
     .form-rules-badge.is-done {
@@ -1903,7 +1941,7 @@
         height: 3px;
         background: var(--form-border);
         border-radius: 2px;
-        transition: background 0.2s ease;
+        transition: background 0.5s ease;
     }
 
     .form-rules-seg.is-filled {
@@ -1927,7 +1965,7 @@
         font-size: 0.75rem;
         line-height: 1.5;
         color: var(--form-dim);
-        transition: color 0.15s ease;
+        transition: color 0.5s ease;
     }
 
     /* The rule and, while it is unmet, the specific thing to add. The
@@ -1972,7 +2010,7 @@
     .form-rule-icon svg {
         position: absolute;
         inset: 0;
-        transition: opacity 0.15s ease;
+        transition: opacity 0.5s ease;
     }
 
     .form-rule-check {
@@ -2062,6 +2100,7 @@
         display: grid;
         grid-template-columns: 1fr;
         background: var(--color-bg);
+        position: relative;
     }
 
     @media (min-width: 960px) {
@@ -2275,6 +2314,41 @@
         background: var(--auth-accent);
     }
 
+    /* Top-right home link for desktop - positioned at page top-right */
+    .auth-home-link-top {
+        display: none;
+        position: absolute;
+        top: 2.5rem;
+        right: 3.25rem;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        color: var(--auth-muted);
+        text-decoration: none;
+        transition: color 0.5s ease;
+        z-index: 10;
+    }
+
+    .auth-home-link-top:hover {
+        color: var(--auth-text);
+    }
+
+    .auth-home-link-top svg {
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+    }
+
+    @media (min-width: 960px) {
+        .auth-home-link-top {
+            display: flex;
+        }
+    }
+
+    /* Remove the top-bar styles since we no longer use it */
+
     /* The header and the form are separated by the form's own top margin,
        so the space between them is set once, in one place. */
     .auth-head {
@@ -2370,7 +2444,7 @@
         cursor: pointer;
         display: inline-grid;
         place-content: center;
-        transition: background-color 0.15s ease, border-color 0.15s ease;
+        transition: background-color 0.5s ease, border-color 0.5s ease;
     }
 
     .auth-check input[type="checkbox"]::before {
@@ -2378,7 +2452,7 @@
         width: 9px;
         height: 9px;
         transform: scale(0);
-        transition: transform 0.12s ease;
+        transition: transform 0.5s ease;
         clip-path: polygon(14% 44%, 0 65%, 40% 100%, 100% 16%, 84% 0%, 38% 66%);
         background: #fff;
     }
@@ -2425,9 +2499,9 @@
         font-weight: 600;
         cursor: pointer;
         transition:
-            background-color 0.15s ease,
-            box-shadow 0.15s ease,
-            transform 0.15s ease;
+            background-color 0.5s ease,
+            box-shadow 0.5s ease,
+            transform 0.5s ease;
     }
 
     .auth-submit:hover {
@@ -2471,15 +2545,16 @@
         text-align: center;
     }
 
-    /* ---- Demo account: a quiet, collapsible row ----
+    /* ---- Demo account: a compact, collapsible row ----
        The credentials are a convenience for evaluators, not the primary call
-       to action, so they stay collapsed behind one understated row instead of
-       occupying a large panel above or below the form. */
+       to action, so they stay collapsed behind one row instead of
+       occupying a large panel. A subtle accent gradient and brighter text
+       make it discoverable without competing with the form. */
     .auth-demo {
         margin-top: 1.5rem;
         border: 1px solid var(--auth-border);
         border-radius: 4px;
-        background: rgba(255, 255, 255, 0.015);
+        background: linear-gradient(180deg, rgba(99, 102, 241, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
         overflow: hidden;
     }
 
@@ -2491,8 +2566,8 @@
         cursor: pointer;
         list-style: none;
         user-select: none;
-        color: var(--auth-muted);
-        transition: background-color 0.15s ease, color 0.15s ease;
+        color: var(--card-label);
+        transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
     }
 
     /* Hide the default disclosure triangle; a chevron replaces it. */
@@ -2501,8 +2576,8 @@
     }
 
     .auth-demo-summary:hover {
-        background: rgba(255, 255, 255, 0.03);
-        color: var(--card-label);
+        background: rgba(99, 102, 241, 0.1);
+        color: var(--card-text);
     }
 
     .auth-demo-summary:focus-visible {
@@ -2512,7 +2587,7 @@
 
     .auth-demo-summary-icon {
         flex-shrink: 0;
-        color: var(--auth-dim);
+        color: var(--card-accent);
     }
 
     .auth-demo-summary-text {
@@ -2524,7 +2599,7 @@
     .auth-demo-chevron {
         flex-shrink: 0;
         color: var(--auth-dim);
-        transition: transform 0.2s ease;
+        transition: transform 0.5s ease;
     }
 
     .auth-demo[open] .auth-demo-chevron {
@@ -2533,6 +2608,8 @@
 
     .auth-demo[open] .auth-demo-summary {
         border-bottom: 1px solid var(--auth-border);
+        background: rgba(99, 102, 241, 0.08);
+        color: var(--card-text);
     }
 
     .auth-demo-body {
@@ -2542,7 +2619,7 @@
     .auth-demo-sub {
         font-size: 0.74rem;
         line-height: 1.55;
-        color: var(--auth-muted);
+        color: var(--card-muted);
         margin: 0 0 0.75rem;
     }
 
@@ -2567,7 +2644,7 @@
         font-weight: 700;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: var(--auth-dim);
+        color: var(--card-dim);
     }
 
     .auth-demo-cred-value {
@@ -2610,7 +2687,7 @@
         text-transform: uppercase;
         padding: 0.22rem 0.45rem;
         cursor: pointer;
-        transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+        transition: color 0.5s ease, border-color 0.5s ease, background-color 0.5s ease;
     }
 
     .auth-demo-copy:hover {
@@ -2648,7 +2725,7 @@
         font-weight: 600;
         padding: 0.5rem 1rem;
         text-decoration: none;
-        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        transition: background-color 0.5s ease, border-color 0.5s ease, color 0.5s ease;
     }
 
     .auth-demo-cta:hover {
@@ -2677,7 +2754,7 @@
         font-weight: 600;
         padding: 0.5rem 1rem;
         cursor: pointer;
-        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        transition: background-color 0.5s ease, border-color 0.5s ease, color 0.5s ease;
     }
 
     .auth-demo-fill:hover {
@@ -2803,9 +2880,9 @@
         padding: 0.24rem 0.5rem;
         cursor: pointer;
         transition:
-            color 0.15s ease,
-            border-color 0.15s ease,
-            background 0.15s ease;
+            color 0.5s ease,
+            border-color 0.5s ease,
+            background 0.5s ease;
     }
 
     .demo-copy:hover {
@@ -2862,9 +2939,9 @@
         font-weight: 600;
         padding: 0.55rem 1rem;
         transition:
-            background 0.15s ease,
-            border-color 0.15s ease,
-            color 0.15s ease;
+            background 0.5s ease,
+            border-color 0.5s ease,
+            color 0.5s ease;
     }
 
     .demo-cta:hover {
@@ -2932,7 +3009,7 @@
     /* ---- App top bar -----------------------------------------------
        The bar sits over the page and is the only fixed element.
        It is a hairline-bordered strip: brand on the left, primary
-       navigation in the middle, account on the right. */
+       navigation centered, account on the right. */
     .app-nav {
         position: fixed;
         inset: 0 0 auto 0;
@@ -2981,10 +3058,11 @@
         flex-shrink: 0;
     }
 
-    /* ---- Primary navigation ---- */
+    /* ---- Primary navigation (centered) ---- */
     .app-nav-links {
         display: flex;
         align-items: center;
+        justify-content: center;
         gap: 0.15rem;
         flex: 1;
         min-width: 0;
@@ -3004,8 +3082,8 @@
         text-decoration: none;
         white-space: nowrap;
         transition:
-            color 0.15s ease,
-            background-color 0.15s ease;
+            color 0.5s ease,
+            background-color 0.5s ease;
     }
 
     .app-nav-link:hover {
@@ -3033,7 +3111,7 @@
 
     .app-nav-link svg {
         color: var(--color-text-dim);
-        transition: color 0.15s ease;
+        transition: color 0.5s ease;
     }
 
     .app-nav-link:hover svg,
@@ -3048,6 +3126,23 @@
         gap: 0.5rem;
         margin-left: auto;
         flex-shrink: 0;
+    }
+
+    .app-nav-actions.desktop-only {
+        display: flex;
+    }
+
+    /* Drawer actions are hidden on desktop */
+    .app-nav-drawer {
+        display: none;
+    }
+
+    .app-nav-drawer-actions {
+        display: none;
+    }
+
+    .app-nav-drawer-divider {
+        display: none;
     }
 
     /* The landing page's single way back into the product. It sits in the
@@ -3073,7 +3168,7 @@
         border-radius: var(--radius);
         color: var(--color-text);
         cursor: pointer;
-        transition: background-color 0.15s ease, border-color 0.15s ease;
+        transition: background-color 0.5s ease, border-color 0.5s ease;
     }
 
     .app-nav-toggle:hover {
@@ -3115,7 +3210,8 @@
         overflow: hidden;
     }
 
-    /* ---- Band 1 · Brand ------------------------------------------------
+
+    /* ---- Band 1: Brand ------------------------------------------------
        A solid band at the top of the rail. The wordmark is the only
        thing on it, so the product's identity is never in doubt. */
     .app-side-brand {
@@ -3174,9 +3270,9 @@
         color: var(--color-text-muted);
         cursor: pointer;
         transition:
-            background-color 0.15s ease,
-            border-color 0.15s ease,
-            color 0.15s ease;
+            background-color 0.5s ease,
+            border-color 0.5s ease,
+            color 0.5s ease;
     }
 
     .app-side-close:hover {
@@ -3185,7 +3281,7 @@
         color: var(--color-text);
     }
 
-    /* ---- Band 2 · Action and destinations ----------------------------
+    /* ---- Band 2: Action and destinations ----------------------------
        The scrollable middle of the rail. It holds the primary action
        and then the grouped links.
 
@@ -3323,8 +3419,8 @@
         text-decoration: none;
         white-space: nowrap;
         transition:
-            color 0.15s ease,
-            background-color 0.15s ease;
+            color 0.5s ease,
+            background-color 0.5s ease;
     }
 
     .app-side-link:hover {
@@ -3336,7 +3432,7 @@
     .app-side-link svg {
         flex-shrink: 0;
         color: var(--app-side-dim);
-        transition: color 0.15s ease;
+        transition: color 0.5s ease;
     }
 
     .app-side-link:hover svg {
@@ -3409,7 +3505,7 @@
         color: var(--form-danger);
     }
 
-    /* ---- Band 3 · Identity ---------------------------------------------
+    /* ---- Band 3: Identity ---------------------------------------------
        The account block states who you are. It is pinned to the foot of
        the rail so that answer is always in the same place. */
     .app-side-user {
@@ -3505,8 +3601,8 @@
         color: var(--color-text);
         cursor: pointer;
         transition:
-            background-color 0.15s ease,
-            border-color 0.15s ease;
+            background-color 0.5s ease,
+            border-color 0.5s ease;
     }
 
     .app-side-open:hover {
@@ -3535,9 +3631,9 @@
         cursor: pointer;
         max-width: 190px;
         transition:
-            border-color 0.15s ease,
-            background-color 0.15s ease,
-            color 0.15s ease;
+            border-color 0.5s ease,
+            background-color 0.5s ease,
+            color 0.5s ease;
     }
 
     .app-account-trigger:hover {
@@ -3637,8 +3733,8 @@
         text-decoration: none;
         cursor: pointer;
         transition:
-            background-color 0.15s ease,
-            color 0.15s ease;
+            background-color 0.5s ease,
+            color 0.5s ease;
     }
 
     .app-account-link:hover {
@@ -3737,7 +3833,7 @@
         color: var(--color-text-muted);
         text-decoration: none;
         margin-bottom: 0.85rem;
-        transition: color 0.15s ease;
+        transition: color 0.5s ease;
     }
 
     .surf-back:hover {
@@ -3818,10 +3914,10 @@
         white-space: nowrap;
         cursor: pointer;
         transition:
-            background-color 0.15s ease,
-            border-color 0.15s ease,
-            color 0.15s ease,
-            box-shadow 0.15s ease;
+            background-color 0.5s ease,
+            border-color 0.5s ease,
+            color 0.5s ease,
+            box-shadow 0.5s ease;
     }
 
     .surf-btn:disabled {
@@ -4184,7 +4280,7 @@
     }
 
     .surf-table tbody tr {
-        transition: background-color 0.12s ease;
+        transition: background-color 0.5s ease;
     }
 
     .surf-table tbody tr:hover {
@@ -4359,8 +4455,8 @@
         outline: none;
         cursor: pointer;
         transition:
-            border-color 0.15s ease,
-            box-shadow 0.15s ease;
+            border-color 0.5s ease,
+            box-shadow 0.5s ease;
     }
 
     .surf-select:focus {
@@ -4405,8 +4501,8 @@
         cursor: pointer;
         white-space: nowrap;
         transition:
-            background-color 0.15s ease,
-            color 0.15s ease;
+            background-color 0.5s ease,
+            color 0.5s ease;
     }
 
     .surf-segment-btn:hover {
@@ -4446,8 +4542,8 @@
         border: 1px solid var(--form-border);
         border-radius: var(--radius);
         transition:
-            border-color 0.15s ease,
-            box-shadow 0.15s ease;
+            border-color 0.5s ease,
+            box-shadow 0.5s ease;
     }
 
     .surf-search:focus-within {
@@ -4563,7 +4659,7 @@
         letter-spacing: inherit;
         text-transform: inherit;
         cursor: pointer;
-        transition: color 0.15s ease;
+        transition: color 0.5s ease;
     }
 
     .surf-sort:hover {
@@ -4580,8 +4676,8 @@
     .surf-sort-icon {
         opacity: 0;
         transition:
-            opacity 0.15s ease,
-            transform 0.15s ease;
+            opacity 0.5s ease,
+            transform 0.5s ease;
     }
 
     .surf-sort:hover .surf-sort-icon,
@@ -4679,7 +4775,7 @@
         height: 100%;
         border-radius: 3px;
         background: var(--color-accent);
-        transition: width 0.35s ease;
+        transition: width 0.5s ease;
     }
 
     .surf-meter-fill--matter {
@@ -5535,8 +5631,8 @@
                delay lets the slide-out finish first. */
             visibility: hidden;
             transition:
-                transform 0.24s cubic-bezier(0.32, 0.72, 0, 1),
-                visibility 0s linear 0.24s;
+                transform 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+                visibility 0s linear 0.5s;
             box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
         }
 
@@ -5593,6 +5689,7 @@
         .app-side-bar-brand:hover {
             opacity: 1;
             color: var(--color-text);
+            transition: color 0.5s ease;
         }
     }
 
@@ -5601,7 +5698,7 @@
     body.sidebar-is-open .app-side {
         transform: translateX(0);
         visibility: visible;
-        transition: transform 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+        transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
     }
 
     body.sidebar-is-open {
@@ -5615,19 +5712,29 @@
 
         .app-nav-toggle {
             display: inline-flex;
+            margin-left: auto;
         }
 
         .app-nav-divider {
             display: none;
         }
 
-        /* The links drop into a panel under the bar. */
+        /* Hide desktop links and actions on mobile */
         .app-nav-links {
+            display: none !important;
+        }
+
+        .app-nav-actions.desktop-only {
+            display: none !important;
+        }
+
+        /* Single combined mobile drawer - auto height */
+        .app-nav-drawer {
             position: absolute;
             top: var(--app-header-h);
             left: 0;
             right: 0;
-            display: none;
+            display: flex;
             flex-direction: column;
             align-items: stretch;
             gap: 0;
@@ -5635,24 +5742,33 @@
             background: #090b10;
             border-bottom: 1px solid var(--color-border);
             box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55);
+            z-index: 99;
         }
 
-        .app-nav-links.is-open {
-            display: flex;
-        }
-
-        .app-nav-link {
-            height: auto;
+        .app-nav-drawer .app-nav-link {
             padding: 0.6rem 0.7rem;
             border-radius: var(--radius-sm);
         }
 
-        .app-nav-link.is-active {
+        .app-nav-drawer .app-nav-link.is-active {
             background: rgba(79, 94, 221, 0.14);
         }
 
-        .app-nav-link.is-active::after {
-            display: none;
+        .app-nav-drawer-divider {
+            height: 1px;
+            background: var(--color-border);
+            margin: 0.4rem 0;
+        }
+
+        .app-nav-drawer-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .app-nav-drawer-actions .btn {
+            width: 100%;
+            justify-content: center;
         }
     }
 
@@ -6196,7 +6312,7 @@
         line-height: 1.45;
         color: var(--color-text-muted);
         text-decoration: none;
-        transition: color 0.15s ease, background 0.15s ease;
+        transition: color 0.5s ease, background 0.5s ease;
     }
 
     /* The label always sits in the second column, so an entry with no
@@ -7393,7 +7509,7 @@
         letter-spacing: 0.04em;
         color: var(--color-text-muted);
         cursor: pointer;
-        transition: color 0.15s ease, border-color 0.15s ease;
+        transition: color 0.5s ease, border-color 0.5s ease;
     }
 
     .rpt-record-toggle:hover {

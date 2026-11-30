@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', ucfirst($currentRound?->phase ?? 'Opening') . ' Phase — Rostrum')
+@section('title', ucfirst($currentRound?->phase ?? 'Opening') . ' Phase | Rostrum')
 
 @section('content')
 
@@ -82,9 +82,9 @@
             font-weight: 600;
             cursor: pointer;
             transition:
-                background-color 0.15s ease,
-                border-color 0.15s ease,
-                color 0.15s ease;
+                background-color 0.5s ease,
+                border-color 0.5s ease,
+                color 0.5s ease;
         }
 
         .arena-tab:hover {
@@ -198,9 +198,9 @@
             font-weight: 700;
             cursor: pointer;
             transition:
-                background-color 0.15s ease,
-                border-color 0.15s ease,
-                opacity 0.15s ease;
+                background-color 0.5s ease,
+                border-color 0.5s ease,
+                opacity 0.5s ease;
         }
 
         .arena-dock-mic:hover {
@@ -432,7 +432,7 @@
             justify-content: center;
             cursor: pointer;
             border: 2px solid var(--color-border);
-            transition: all 0.2s ease;
+            transition: all 0.5s ease;
             outline: none;
             position: relative;
             background: var(--color-surface-2);
@@ -510,7 +510,7 @@
             letter-spacing: -0.03em;
             line-height: 1;
             color: var(--color-text);
-            transition: color 0.3s;
+            transition: color 0.5s;
         }
 
         .timer-display.warning { color: var(--color-danger); }
@@ -569,7 +569,7 @@
             font-size: 0.7rem;
             font-weight: 600;
             color: var(--color-text-dim);
-            transition: all 0.3s ease;
+            transition: all 0.5s ease;
             white-space: nowrap;
         }
 
@@ -588,7 +588,7 @@
             border: 1px solid var(--color-border);
             background: var(--color-surface);
             color: var(--color-text-dim);
-            transition: all 0.3s ease;
+            transition: all 0.5s ease;
         }
 
         .timeline-step.completed .timeline-icon {

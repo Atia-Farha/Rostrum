@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Configure Debate Session — Rostrum')
+@section('title', 'Configure Debate Session | Rostrum')
 
 @section('content')
 
@@ -19,7 +19,7 @@
         border-radius: var(--radius-lg, 4px);
         padding: clamp(1.25rem, 3vw, 1.75rem);
         margin-bottom: 1.25rem;
-        transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        transition: border-color 0.5s ease, box-shadow 0.5s ease;
     }
 
     .setup-block:hover {
@@ -77,7 +77,7 @@
         padding: 0.875rem 1rem;
         resize: vertical;
         font-family: 'Noto Sans Bengali', 'Inter', system-ui, sans-serif;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        transition: border-color 0.5s ease, box-shadow 0.5s ease;
         box-sizing: border-box;
     }
 
@@ -113,7 +113,7 @@
         flex: 1;
         min-width: 140px;
         max-width: 220px;
-        transition: border-color 0.15s ease;
+        transition: border-color 0.5s ease;
     }
 
     .setup-select:focus {
@@ -133,7 +133,7 @@
         border: 1px solid rgba(99, 102, 241, 0.3);
         color: var(--card-accent-soft);
         cursor: pointer;
-        transition: all 0.15s ease;
+        transition: all 0.5s ease;
         white-space: nowrap;
     }
 
@@ -186,7 +186,7 @@
         border-radius: 4px;
         padding: 1rem 1.15rem;
         cursor: pointer;
-        transition: all 0.2s ease;
+        transition: all 0.5s ease;
         position: relative;
         user-select: none;
     }
@@ -218,7 +218,7 @@
         font-weight: 700;
         color: var(--card-muted);
         margin-bottom: 0.3rem;
-        transition: color 0.15s ease;
+        transition: color 0.5s ease;
     }
 
     .setup-option-card.selected .setup-option-title { color: var(--card-text); }
@@ -257,7 +257,7 @@
         border-radius: 4px;
         padding: 1.1rem 1.15rem;
         cursor: pointer;
-        transition: all 0.2s ease;
+        transition: all 0.5s ease;
         position: relative;
         user-select: none;
     }
@@ -320,7 +320,7 @@
         border: none;
         border-right: 1px solid var(--form-border);
         cursor: pointer;
-        transition: all 0.15s ease;
+        transition: all 0.5s ease;
         text-align: center;
         white-space: nowrap;
     }
@@ -356,7 +356,7 @@
         border-radius: var(--landing-radius, 3px);
         border: 1px solid #3d4bc9;
         cursor: pointer;
-        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+        transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.5s ease, box-shadow 0.5s ease;
         letter-spacing: 0.01em;
     }
 
@@ -578,7 +578,7 @@
                     <div class="setup-option-title">
                         Tournament
                     </div>
-                    <div class="setup-option-desc">Structured three-phase speeches — Opening, Rebuttal, Closing. Recommended for adjudication.</div>
+                    <div class="setup-option-desc">Structured three-phase speeches: Opening, Rebuttal, Closing. Recommended for adjudication.</div>
                 </label>
                 <label class="setup-option-card" x-bind:class="selectedMode === 'sparring' ? 'selected' : ''" style="flex:1; min-width:200px;">
                     <input type="radio" name="_mode" value="sparring" x-on:change="selectedMode = 'sparring'">

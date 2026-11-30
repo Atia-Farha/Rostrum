@@ -24,6 +24,15 @@
 
 <div class="auth-shell">
 
+    {{-- ── Top-right home link (desktop only) ── --}}
+    <a href="{{ route('home') }}" class="auth-home-link-top" aria-label="Go to home">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+        </svg>
+        <span>Home</span>
+    </a>
+
     {{-- ── Brand rail (desktop only) ── --}}
     {{-- The rail itself is NOT aria-hidden: the wordmark at its top is a real
          link back to the landing page, and there is no site nav on these
@@ -53,7 +62,7 @@
             <ul class="auth-brand-list">
                 <li class="auth-brand-item">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span>Three-phase sessions — opening, rebuttal and closing speeches</span>
+                    <span>Three-phase sessions: opening, rebuttal and closing speeches</span>
                 </li>
                 <li class="auth-brand-item">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -65,10 +74,6 @@
                 </li>
             </ul>
         </div>
-
-        <p class="auth-brand-foot" aria-hidden="true">
-            Every session is saved to your account with its transcript and report.
-        </p>
     </aside>
 
     {{-- ── Form column ──

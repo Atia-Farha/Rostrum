@@ -29,7 +29,7 @@ class SeedAccountSeeder extends Seeder
         $name = config('debate.seed_account_name');
 
         if (! $email || ! $password) {
-            $this->command->warn('Seed account credentials are not configured — skipping seed account.');
+            $this->command->warn('Seed account credentials are not configured. Skipping seed account.');
 
             return;
         }
@@ -72,7 +72,7 @@ class SeedAccountSeeder extends Seeder
 
         $this->command->info('SeedAccountSeeder: Seeded account ready.');
         $this->command->info("  Account : {$user->name} <{$user->email}>");
-        $this->command->info('  Debate  : '.($seedDebate ? "{$seedDebate->id} (owned by the seeded account)" : 'no seeded debate found — run TournamentModeSeeder first'));
+        $this->command->info('  Debate  : '.($seedDebate ? "{$seedDebate->id} (owned by the seeded account)" : 'No seeded debate found. Run TournamentModeSeeder first'));
 
         if ($orphans > 0) {
             $this->command->info("  Adopted : {$orphans} guest debate(s) created before accounts existed");

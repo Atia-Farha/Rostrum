@@ -75,7 +75,7 @@ class AuthController extends Controller
 
         return redirect()
             ->route('dashboard')
-            ->with('success', 'Welcome to Rostrum — your account is ready.');
+            ->with('success', 'Welcome to Rostrum. Your account is ready.');
     }
 
     /**

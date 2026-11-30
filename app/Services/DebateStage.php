@@ -149,7 +149,7 @@ class DebateStage
         if ($slotKey === 'closing.first') {
             return [
                 'decides' => false,
-                'note' => 'You are not the last speaker of the round. Someone else speaks after you and their speech decides the round. Do not weigh the round, do not say who won, do not say the motion has fallen, and do not congratulate your own side — you have a question they still have to answer, and putting it to them is your whole job.',
+                'note' => 'You are not the last speaker of the round. Someone else speaks after you and their speech decides the round. Do not weigh the round, do not say who won, do not say the motion has fallen, and do not congratulate your own side. You have a question they still have to answer, and putting it to them is your whole job.',
             ];
         }
 
@@ -375,7 +375,7 @@ class DebateStage
         }
 
         return 'You have already given '.implode(', and ', $parts)
-            .'. Your earlier speeches are in the transcript below — build on them rather than restating them.';
+            .'. Your earlier speeches are in the transcript below. Build on them rather than restating them.';
     }
 
     /**

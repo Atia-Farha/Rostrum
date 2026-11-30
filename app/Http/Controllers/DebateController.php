@@ -87,7 +87,7 @@ class DebateController extends Controller
 
         $currentRound = $this->engine->currentRound($debate);
         if (! $currentRound) {
-            return response()->json(['error' => 'No active round — debate may be complete.'], 422);
+            return response()->json(['error' => 'No active round. Debate may be complete.'], 422);
         }
 
         $userTranscript = null;
@@ -151,7 +151,7 @@ class DebateController extends Controller
 
                 if ($userTranscript !== null && mb_strlen(trim($userTranscript)) < 2) {
                     $userTranscript = null;
-                    $sttError = 'No clear speech was detected. Your recording was saved — try again or check your mic.';
+                    $sttError = 'No clear speech was detected. Your recording was saved. Try again or check your mic.';
                 }
 
                 $userTurn = Turn::create([
@@ -487,7 +487,7 @@ class DebateController extends Controller
 
         $motionText = $debate->motion->textFor($debate->language);
         $lines = [
-            'ROSTRUM — Debate Transcript',
+            'ROSTRUM - Debate Transcript',
             "Motion: {$motionText}",
             "User side: {$debate->user_side}",
             "Persona: {$debate->persona->name}",
@@ -506,7 +506,7 @@ class DebateController extends Controller
             foreach ($round->turns as $turn) {
                 $speaker = $turn->speaker === 'user'
                     ? 'You ('.$debate->user_side.')'
-                    : 'AI ('.$debate->aiSide().' — '.$debate->persona->name.')';
+                    : 'AI ('.$debate->aiSide().' - '.$debate->persona->name.')';
                 $lines[] = '';
                 $lines[] = $speaker.':';
                 $lines[] = $turn->transcript;

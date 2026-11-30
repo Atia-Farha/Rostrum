@@ -73,26 +73,61 @@
                     Rostrum
                 </a>
 
+                {{-- Mobile menu toggle (right side) --}}
+                <button type="button"
+                        class="app-nav-toggle"
+                        @click="open = !open"
+                        :aria-expanded="open"
+                        aria-label="Toggle navigation"
+                        aria-controls="app-nav-drawer">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+
                 <span class="app-nav-divider" aria-hidden="true"></span>
 
-                <div class="app-nav-actions">
+                {{-- Section links for the landing page (desktop centered) --}}
+                <div class="app-nav-links" id="app-nav-links" role="navigation" aria-label="Page sections">
+                    <a href="#features" class="app-nav-link">Features</a>
+                    <a href="#how-it-works" class="app-nav-link">How It Works</a>
+                    <a href="#scoring" class="app-nav-link">Scoring</a>
+                </div>
+
+                {{-- Single mobile drawer for both section links and auth actions --}}
+                <div class="app-nav-drawer" id="app-nav-drawer" x-show="open" x-transition aria-hidden="true" role="navigation" aria-label="Mobile menu">
+                    <a href="#features" class="app-nav-link" @click="open = false">Features</a>
+                    <a href="#how-it-works" class="app-nav-link" @click="open = false">How It Works</a>
+                    <a href="#scoring" class="app-nav-link" @click="open = false">Scoring</a>
+
+                    <div class="app-nav-drawer-divider" aria-hidden="true"></div>
+
+                    <div class="app-nav-drawer-actions">
+                        @hasSection('nav_actions')
+                            @yield('nav_actions')
+                        @endif
+
+                        @auth
+                            <a href="{{ route('dashboard') }}" class="surf-btn surf-btn-primary surf-btn-sm app-nav-dashboard" style="width: 100%; justify-content: center;">
+                                Go to Dashboard
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                            </a>
+                        @else
+                            <a href="{{ route('login') }}" class="surf-btn surf-btn-outline surf-btn-sm" style="width: 100%; justify-content: center;">Sign In</a>
+                            <a href="{{ route('register') }}" class="surf-btn surf-btn-primary surf-btn-sm" style="width: 100%; justify-content: center;">Create Account</a>
+                        @endauth
+                    </div>
+                </div>
+
+                {{-- Desktop-only: auth actions in navbar --}}
+                <div class="app-nav-actions desktop-only">
                     @hasSection('nav_actions')
                         @yield('nav_actions')
                     @endif
 
                     @auth
-                        {{-- Signed in, the landing page's nav offers one thing
-                             only: the way back into the product. The account
-                             pill that used to sit here was a menu of five
-                             links — a popover to open before you could even
-                             find the dashboard — on a marketing page whose
-                             whole job is to show what the product is. One
-                             button says it outright.
-
-                             The identity and the other destinations are not
-                             lost: the rail carries them on every working
-                             page, and the landing page's own footer still
-                             lists them. --}}
                         <a href="{{ route('dashboard') }}" class="surf-btn surf-btn-primary surf-btn-sm app-nav-dashboard">
                             Go to Dashboard
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
@@ -124,11 +159,11 @@
         <template x-for="toast in toasts" :key="toast.id">
             <div class="toast-item"
                  :class="toast.type"
-                 style="pointer-events: auto !important; width: 100% !important; padding: 0.85rem 1.1rem !important; border-radius: 6px !important; background: #0c101b !important; border: 1px solid #1e2535 !important; color: #f0f4ff !important; font-size: 0.85rem !important; display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 0.75rem !important; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5) !important; transform: translateY(0); transition: all 0.25s ease;"
-                 x-transition:enter="transition ease-out duration-300"
+                 style="pointer-events: auto !important; width: 100% !important; padding: 0.85rem 1.1rem !important; border-radius: 6px !important; background: #0c101b !important; border: 1px solid #1e2535 !important; color: #f0f4ff !important; font-size: 0.85rem !important; display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 0.75rem !important; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5) !important; transform: translateY(0); transition: all 0.5s ease;"
+                 x-transition:enter="transition ease-out duration-500"
                  x-transition:enter-start="opacity-0 translate-y-4"
                  x-transition:enter-end="opacity-100 translate-y-0"
-                 x-transition:leave="transition ease-in duration-200"
+                 x-transition:leave="transition ease-in duration-500"
                  x-transition:leave-start="opacity-100 translate-y-0"
                  x-transition:leave-end="opacity-0 translate-y-2">
                 <div style="display: flex; align-items: center; gap: 0.6rem;">
@@ -155,7 +190,7 @@
          style="position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 10000 !important; margin: 0 !important; padding: 0 !important; pointer-events: auto !important;">
         <div x-show="show" x-transition.opacity @click="cancel()" style="position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; background: rgba(5, 7, 13, 0.8) !important; backdrop-filter: blur(4px) !important; z-index: 10001 !important;"></div>
         <div x-show="show"
-             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter="transition ease-out duration-500"
              x-transition:enter-start="opacity-0 scale-95"
              x-transition:enter-end="opacity-100 scale-100"
              style="position: fixed !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) !important; width: calc(100% - 2.5rem) !important; max-width: 420px !important; background: #0a0d16 !important; border: 1px solid #1e2535 !important; border-radius: 8px !important; padding: 1.5rem !important; box-shadow: 0 20px 40px rgba(0,0,0,0.7) !important; z-index: 10002 !important;">

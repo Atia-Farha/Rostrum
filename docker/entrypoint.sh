@@ -10,11 +10,11 @@ set -e
 # ---------------------------------------------------------------------------
 if [ -z "${APP_URL}" ] && [ -n "${RENDER_EXTERNAL_URL}" ]; then
     export APP_URL="${RENDER_EXTERNAL_URL}"
-    echo "APP_URL not set — falling back to RENDER_EXTERNAL_URL: ${APP_URL}"
+    echo "APP_URL not set. Falling back to RENDER_EXTERNAL_URL: ${APP_URL}"
 fi
 if [ -z "${ASSET_URL}" ] && [ -n "${RENDER_EXTERNAL_URL}" ]; then
     export ASSET_URL="${RENDER_EXTERNAL_URL}"
-    echo "ASSET_URL not set — falling back to RENDER_EXTERNAL_URL: ${ASSET_URL}"
+    echo "ASSET_URL not set. Falling back to RENDER_EXTERNAL_URL: ${ASSET_URL}"
 fi
 
 # Dynamically set Nginx port if PORT environment variable is injected by Render

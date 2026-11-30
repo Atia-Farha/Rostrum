@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Session Records — Rostrum')
+@section('title', 'Session Records | Rostrum')
 
 {{--
     The record table.

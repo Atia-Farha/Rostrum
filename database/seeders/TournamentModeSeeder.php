@@ -55,7 +55,7 @@ class TournamentModeSeeder extends Seeder
         $persona = Persona::where('name', 'Calm Logician')->first();
 
         if (! $persona) {
-            $this->command->warn('Persona "Calm Logician" not found — run PersonaSeeder first. Skipping tournament seed.');
+            $this->command->warn('Persona "Calm Logician" not found. Run PersonaSeeder first. Skipping tournament seed.');
 
             return;
         }
@@ -71,7 +71,7 @@ class TournamentModeSeeder extends Seeder
         $debate = Debate::where('session_id', config('debate.seed_session_id'))->first();
 
         if ($debate) {
-            $this->command->info('TournamentModeSeeder: Seeded tournament debate already exists — skipping.');
+            $this->command->info('TournamentModeSeeder: Seeded tournament debate already exists. Skipping.');
             $this->command->info("  Debate  : {$debate->id}  (session: {$debate->session_id})");
 
             return;

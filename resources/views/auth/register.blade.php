@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Create Account — Rostrum')
+@section('title', 'Create Account | Rostrum')
 
 @section('content')
 
@@ -123,10 +123,6 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
     </form>
-
-    <p class="auth-legal">
-        Your debates stay private to your account.
-    </p>
 
     <div class="auth-alt">
         Already have an account?

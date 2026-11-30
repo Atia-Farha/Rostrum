@@ -1,6 +1,6 @@
 # Rostrum
 
-An AI debate training platform powered by Groq for reasoning and transcription, Gemini for text-to-speech, and Edge TTS as a speech fallback.
+An AI debate training platform powered by **Groq** for reasoning (motion generation, debate turns, argument rewrites, adjudication) and speech-to-text (Whisper), **Gemini** for text-to-speech, **ElevenLabs** as STT fallback, and **Microsoft Edge TTS** as TTS fallback.
 
 ## Table of Contents
 
@@ -30,17 +30,17 @@ An AI debate training platform powered by Groq for reasoning and transcription, 
 		- [12. Language Parity (English / Bangla)](#12-language-parity-english--bangla)
 		- [13. Arena Layout \& Accessibility](#13-arena-layout--accessibility)
 		- [13a. The Workspace Shell](#13a-the-workspace-shell)
-	- [How We Used the APIs](#how-we-used-the-apis)
-		- [Groq API](#groq-api)
-		- [Gemini API (via Google AI Studio)](#gemini-api-via-google-ai-studio)
-		- [ElevenLabs API](#elevenlabs-api)
-	- [Architecture](#architecture)
-		- [1. System Overview](#1-system-overview)
-		- [2. Per-Turn Data Flow (Tournament Mode)](#2-per-turn-data-flow-tournament-mode)
-		- [3. Gemini Prompt Modes](#3-gemini-prompt-modes)
-		- [4. Fallback Chain](#4-fallback-chain)
-		- [5. Database Schema (ER Diagram)](#5-database-schema-er-diagram)
-		- [6. Debate Round State Machine](#6-debate-round-state-machine)
+- [How We Used the APIs](#how-we-used-the-apis)
+	- [Groq API](#groq-api)
+	- [Gemini API (via Google AI Studio)](#gemini-api-via-google-ai-studio)
+	- [ElevenLabs API](#elevenlabs-api)
+- [Architecture](#architecture)
+	- [1. System Overview](#1-system-overview)
+	- [2. Per-Turn Data Flow (Tournament Mode)](#2-per-turn-data-flow-tournament-mode)
+	- [3. Service Prompt Modes](#3-service-prompt-modes)
+	- [4. Fallback Chain](#4-fallback-chain)
+	- [5. Database Schema (ER Diagram)](#5-database-schema-er-diagram)
+	- [6. Debate Round State Machine](#6-debate-round-state-machine)
 	- [Tech Stack](#tech-stack)
 	- [Requirements](#requirements)
 	- [Deployment](#deployment)
@@ -50,6 +50,7 @@ An AI debate training platform powered by Groq for reasoning and transcription, 
 	- [Data Model](#data-model)
 	- [Known Limitations](#known-limitations)
 	- [Author](#author)
+	- [Licence](#licence)
 
 ## Live Demo Link
 
@@ -64,9 +65,7 @@ Sign in with the seeded account to see the product with a record already on it �
 | **Email** | `demo@rostrum.app` |
 | **Password** | `rostrum-demo` |
 
-> The same panel is on the live sign-in screen under **"Try the demo account"**, with a button that fills both fields for you.
-
-The demo debate belongs to this account alone — no other account can read it, and every newly registered account opens on an empty history. You are welcome to change the password; it is stored per environment, so a password set on the live demo does not affect a local install.
+The same panel is on the live sign-in screen under **"Try the demo account"**, with a button that fills both fields for you.
 
 > **Note:** The demo is hosted on Render's free tier and may take a while to load on the first request due to cold starts.
 
@@ -76,7 +75,7 @@ The demo debate belongs to this account alone — no other account can read it, 
 
 Rostrum is an on-demand debate sparring partner, coach, and judge — rolled into a single web app.
 
-A user picks a debate motion (or generates one with Groq), selects a side, an AI persona, and a difficulty level, then debates **by speaking aloud** through a structured 3-phase round (Opening → Rebuttal → Closing). Groq reasons about the debate and transcribes speech; Gemini generates the opponent audio, with Edge TTS as fallback. After the round, Groq produces a scored feedback sheet modeled on real Asian Parliamentary debate rubrics.
+A user picks a debate motion (or generates one with Groq), selects a side, an AI persona, and a difficulty level, then debates **by speaking aloud** through a structured 3-phase round (Opening → Rebuttal → Closing). **Groq** reasons about the debate (generating the AI opponent's turns, rewriting arguments, and adjudicating) and transcribes speech via Whisper; **Gemini** generates the opponent audio, with **Microsoft Edge TTS** as fallback. **ElevenLabs Scribe** serves as an additional STT fallback when both Groq Whisper models fail. After the round, Groq produces a scored feedback sheet modeled on real Asian Parliamentary debate rubrics.
 
 In mid-debate, the user can tap "Improve argument" on any of their own speeches. Groq rewrites it live — showing a slot-aware before/after that visually demonstrates the model improving human reasoning in real time, not just answering a question.
 
@@ -124,12 +123,12 @@ Existing learning avenues fail debaters in three critical ways:
 3. **Enter the Arena (`/debates/{id}`):**
    - Click the **Mic button** to begin recording your speech. On a phone the mic docks at the foot of the screen, with the phase clock beside it.
    - Speak your arguments clearly in your chosen language.
-   - Click **Stop** when finished — Groq Whisper transcribes your voice while the AI opponent's response is generated.
+   - Click **Stop** when finished — Groq Whisper transcribes your voice while the AI opponent's response is generated by Groq reasoning.
    - Hear the AI speak back through Gemini TTS, with Edge TTS used automatically if Gemini is unavailable.
 
 4. **Improve Your Arguments Mid-Debate:**
    - Tap **"Improve argument"** under any of your speech bubbles.
-   - View Gemini's live, slot-aware rewrite along with 2-3 coaching pointers explaining what was strengthened. The rewrite is targeted by the phase *and* the slot: a reply is coached as a reply, and an opening as an opening.
+   - View Groq's live, slot-aware rewrite along with 2-3 coaching pointers explaining what was strengthened. The rewrite is targeted by the phase *and* the slot: a reply is coached as a reply, and an opening as an opening.
 
 5. **Review Your Adjudication Report (`/debates/{id}/feedback`):**
    - Complete all rounds (Opening, Rebuttal, Closing) and click **"View Adjudication →"** in the podium. In Sparring Mode the round has no fixed phases, so you end it yourself with **"End Round & Get Feedback"**.
@@ -150,30 +149,30 @@ Existing learning avenues fail debaters in three critical ways:
 ### 2. AI Opponent — Groq
 - One Groq call per AI turn, given: the full prior transcript (labeled per phase and per role), a **stage brief**, the persona's system prompt, the debate register, the difficulty modifier, and the motion + side.
 - **Model priority (all via Groq Chat Completions API):**
-  1. **Primary:** GPT-OSS 120B — `openai/gpt-oss-120b`
-  2. **First fallback:** Qwen 3.8 27B — `qwen/qwen3.8-27b`
-  3. **Second fallback:** GPT-OSS 20B — `openai/gpt-oss-20b`
+  1. **Primary:** `openai/gpt-oss-120b`
+  2. **First fallback:** `qwen/qwen3.8-27b`
+  3. **Second fallback:** `openai/gpt-oss-20b`
 - Automatic sequential fallback on rate limits, provider unavailability, timeouts, or service failures. All models share the same system prompts, conversation history, and response structure.
 - **The stage brief — phase AND slot aware:** a phase holds two speeches and the two are not the same speech, so the prompt names the slot as well as the phase. The first speaker of the opening builds the case; the second *answers* it. The first speaker of the closing weighs the debate; the second takes the last word. The brief carries the speech being answered (quoted verbatim), what the speaker's own side has already put into the round, and which phases are still to come — so a closing introduces no new arguments and a reply does not rebuild a case already made.
-- Four distinct prompt modes, all through the same model: motion generation (A), debate turn (B), argument rewrite (C), and adjudication (D).
-- **Debate register:** a shared directive that makes the output a speech rather than an essay — signposted, in full spoken sentences, with no headings or markdown, and each argument given as claim → mechanism → impact. The sides speak under their parliamentary roles (the Prime Minister, the Leader of the Opposition) rather than as "you" and "the AI", which gives the AI a stance to argue from and the transcript the shape of a debate.
+- Four distinct prompt modes, all through the same Groq service: motion generation (A), debate turn (B), argument rewrite (C), and adjudication (D).
+- **Debate register:** a shared directive that makes the output a speech rather than an essay — signposted, in full spoken sentences, with no headings or markdown, and each argument given as claim → mechanism → impact. The sides speak under their parliamentary roles (Government team / Opposition team) rather than as "you" and "the AI", which gives the AI a stance to argue from and the transcript the shape of a debate.
 - **Slot-aware rewrite (C):** the rewrite prompt changes what it optimises for by phase *and* slot — Opening = build the constructive case; Rebuttal = sharper surgical clash; Closing = impact comparison and persuasive framing. A reply stays a reply; an opening stays an opening. The rewrite is cached per turn so repeat requests are instant.
-- **Structured adjudication (D):** Groq (GPT-OSS 120B → Qwen 3.8 27B → GPT-OSS 20B) returns strict JSON scored on Matter (/40), Manner (/30), Method (/30) + fallacy list + 3–5 grounded feedback bullets (each quoting the user's exact words from the transcript) + a verdict. A `parseJson` helper strips stray markdown fences and falls back gracefully if JSON decoding fails.
+- **Structured adjudication (D):** Groq returns strict JSON scored on Matter (/40), Manner (/30), Method (/30) + fallacy list + 3–5 grounded feedback bullets (each quoting the user's exact words from the transcript) + a verdict. A `parseJson` helper strips stray markdown fences and falls back gracefully if JSON decoding fails.
 - **Retry/resilience:** Groq reasoning models are tried in configured order for rate limits and temporary service failures. A 400 is not retried because asking again will not change the result. Human-readable errors—not raw exceptions—are returned if every model fails, and round state is preserved.
 
 ### 3. Voice Round-Trip
-- **STT:** Groq Whisper Large-v3 (`whisper-large-v3`) transcribes the user's audio with Whisper Large-v3 Turbo (`whisper-large-v3-turbo`), ElevenLabs STT, and browser Web Speech API in that order as fallbacks. The selected language (`en`/`bn`) is preserved throughout.
-- **TTS:** Gemini 3.8 Flash-Lite TTS (`gemini-3.8-flash-lite-tts`) produces a stable configured voice in English or Bangla. Microsoft Edge TTS is used automatically if Gemini is unavailable.
+- **STT:** Groq Whisper `whisper-large-v3` transcribes the user's audio with `whisper-large-v3-turbo`, ElevenLabs Scribe, and browser Web Speech API in that order as fallbacks. The selected language (`en`/`bn`) is preserved throughout.
+- **TTS:** Gemini `gemini-3.8-flash-lite-tts` produces a stable configured voice in English or Bangla. Microsoft Edge TTS is used automatically if Gemini is unavailable.
 
 ### 4. Fallback Chain (every third-party call has one)
-1. **STT:** Groq Whisper Large-v3 (`whisper-large-v3`) → Groq Whisper Large-v3 Turbo (`whisper-large-v3-turbo`) → ElevenLabs STT → browser Web Speech API. The selected language is retained at every step.
-2. **TTS:** Gemini 3.8 Flash-Lite TTS (`gemini-3.8-flash-lite-tts`) → Microsoft Edge TTS → text-only response if both are unavailable.
-3. **Reasoning:** Groq GPT-OSS 120B (`openai/gpt-oss-120b`) → Qwen 3.8 27B (`qwen/qwen3.8-27b`) → GPT-OSS 20B (`openai/gpt-oss-20b`).
+1. **STT:** Groq Whisper `whisper-large-v3` → Groq Whisper `whisper-large-v3-turbo` → ElevenLabs Scribe STT → browser Web Speech API. The selected language is retained at every step.
+2. **TTS:** Gemini `gemini-3.8-flash-lite-tts` → Microsoft Edge TTS → text-only response if both are unavailable.
+3. **Reasoning (motion generation, debate turns, rewrites, adjudication):** Groq `openai/gpt-oss-120b` → `qwen/qwen3.8-27b` → `openai/gpt-oss-20b`.
 4. User audio is always saved to disk even when STT fails. Partial results (`stt_error`, `ai_error`) are always included in the JSON response — Alpine.js handles whatever succeeded.
 
 ### 5. Argument Rewrite Assistant
 - Available mid-debate on any of the user's own turns — not locked to the end of a round.
-- Sends transcript + motion + side + phase to Gemini → returns a full rewritten version + 2–3 short bullets explaining what changed.
+- Sends transcript + motion + side + phase to **Groq** → returns a full rewritten version + 2–3 short bullets explaining what changed.
 - Renders as a full-width "Enhanced Version" card below the user's turn in the arena, with the bullets under a "What changed" heading. The card is rendered by a shared `x-rewrite-panel` component on the server-rendered path and by the same markup inline in JavaScript on the live path, so a rewrite looks the same whether the page was loaded before or after the turn was spoken.
 - Rewrite does NOT replace the user's turn in the transcript sent to the AI or scored by the adjudicator — it's a pure coaching tool.
 
@@ -196,7 +195,7 @@ A scorecard on its own tells a reader where points were lost but not what to do 
 - Verdict, 100-point score breakdown, fallacy count badge on the cover, color-coded progress bars, per-fallacy phase tags, printable PDF via `window.print()` with `@media print` CSS, copyable transcript.
 
 ### 7a. One Rubric, Not Two
-The judge and the report read from the same source. `config('debate.rubric')` holds the three criteria, their weights, their band descriptors and the overall grade bands — and `GeminiService::rubricPromptText()` writes that config into the adjudication prompt. The judge is told where each band starts, so it does not invent its own thresholds, and the report never prints a band the judge did not apply. A report that describes a rubric the judge never scored against is a document that misrepresents its own method.
+The judge and the report read from the same source. `config('debate.rubric')` holds the three criteria, their weights, their band descriptors and the overall grade bands — and `GroqReasoningService::rubricPromptText()` writes that config into the adjudication prompt. The judge is told where each band starts, so it does not invent its own thresholds, and the report never prints a band the judge did not apply. A report that describes a rubric the judge never scored against is a document that misrepresents its own method.
 
 ### 8. Practice Analytics
 The overview page turns a record of debates into a picture of a debater's practice. Every figure is scoped to the signed-in account, so a stat never counts somebody else's debate.
@@ -291,28 +290,20 @@ Everything behind the account shares one shell.
 - **A rail, not a bar.** The signed-in workspace puts its navigation in a persistent side rail — new debate, the four main pages, and sign-out. A menu holding one button was a click for nothing, so sign-out sits in the rail rather than behind an account popover. The landing page is the exception: it is a marketing surface, so it keeps a horizontal bar and offers one button back into the product. The arena used to opt out and carry a strip of its own, which left the one page you cannot leave mid-round with no way out of it — and no navigation at all on a phone, where the rail is the only navigation there is.
 - **The credential screens stand alone.** Sign-in and registration render full-height with their own brand treatment and no site nav, so they do not sit underneath a fixed bar.
 - **One design system.** `resources/css/app.css` carries the whole dark theme — the card surface, the ink ramp, the form controls, the buttons and the print stylesheet — as CSS custom properties, so the overview, the history ledger, the settings panels and the credential screens all sit on the same card.
-
 ## How We Used the APIs
 
 ### Groq API
 
 | Feature | How Groq is used |
 |---|---|
-| AI Reasoning | GPT-OSS 120B (`openai/gpt-oss-120b`) primary, with Qwen 3.8 27B (`qwen/qwen3.8-27b`) and GPT-OSS 20B (`openai/gpt-oss-20b`) fallbacks |
-| Speech-to-Text | Whisper Large-v3 (`whisper-large-v3`) primary, Whisper Large-v3 Turbo (`whisper-large-v3-turbo`) fallback — both language-pinned (`en`/`bn`) |
+| AI Reasoning (motion generation, debate turns, sparring moves, argument rewrites, adjudication) | `openai/gpt-oss-120b` primary, with `qwen/qwen3.8-27b` and `openai/gpt-oss-20b` fallbacks |
+| Speech-to-Text | `whisper-large-v3` primary, `whisper-large-v3-turbo` fallback — both language-pinned (`en`/`bn`) |
 
 ### Gemini API (via Google AI Studio)
+
 | Feature | How Gemini is used |
 |---|---|
-| Motion generation | Text generation with language + category prompt |
-| AI opponent turn | `system_instruction` + per-turn `user` message built from a **stage brief** (`App\Services\DebateStage`): the phase, the slot within it (first/second), the speech being answered quoted verbatim, and the phases still to come |
-| Sparring move selection | Same stage brief, sparring profile instead; the model tags its move type and the tag is parsed out |
-| STT fallback | **Multimodal call** — raw audio (base64 `audio/webm`) inline, Gemini transcribes + responds in one call, carrying the same stage brief |
-| Argument rewrite | Slot-aware text prompt → strict JSON output `{rewritten_text, explanation_bullets}` |
-| Adjudication | Full transcript → strict JSON rubric with scores, fallacies, feedback, verdict. The rubric, its weights and its band thresholds are written into the prompt from `config('debate.rubric')` — the same source the report renders from. |
-| Text-to-Speech | **Gemini 3.8 Flash-Lite TTS** (`gemini-3.8-flash-lite-tts`) — primary TTS for both English and Bangla, stable configured voice per language |
-
-All Groq and Gemini calls go through server-side Laravel controllers — API keys never touch the browser.
+| Text-to-Speech | `gemini-3.8-flash-lite-tts` — primary TTS for both English and Bangla, stable configured voice per language |
 
 ### ElevenLabs API
 
@@ -320,15 +311,17 @@ All Groq and Gemini calls go through server-side Laravel controllers — API key
 |---|---|
 | STT fallback | `scribe_v1` endpoint, language-pinned (`eng`/`ben`) — activated when both Groq Whisper models fail |
 
+All Groq, Gemini, and ElevenLabs calls go through server-side Laravel services — API keys never touch the browser.
+
 **Per-turn flow:**
 1. User speaks → Alpine.js records via `MediaRecorder`
 2. Audio blob POSTed to `/debates/{debate}/turns` (same-origin, no CORS)
-3. Laravel saves audio, sends to **Groq Whisper Large-v3** for STT
-4. If STT fails → **Groq Whisper Large-v3 Turbo**
+3. Laravel saves audio, sends to **Groq Whisper** `whisper-large-v3` for STT
+4. If STT fails → **Groq Whisper fallback** `whisper-large-v3-turbo`
 5. If both Groq models fail → **ElevenLabs Scribe** STT
 6. If all STT fails → **Web Speech API** (browser)
-7. Otherwise → Groq reasoning (GPT-OSS 120B → Qwen 3.8 27B → GPT-OSS 20B)
-8. TTS: **Gemini 3.8 Flash-Lite TTS** → **Microsoft Edge TTS** → text-only fallback
+7. Otherwise → Groq reasoning (`openai/gpt-oss-120b` → `qwen/qwen3.8-27b` → `openai/gpt-oss-20b`)
+8. TTS: **Gemini** `gemini-3.8-flash-lite-tts` → **Microsoft Edge TTS** → text-only fallback
 9. Laravel persists turns, advances phase if round complete, returns JSON
 10. Alpine swaps HTML into page — no full reload
 
@@ -352,16 +345,18 @@ graph TD
         RA["ReportAnalysis\nbrief · ladders · findings\ndelivery · phases"]
         ST["ScoreTrend\nSVG trend chart geometry"]
         POL["DebatePolicy\nview · participate · adjudicate\nrewrite · delete"]
-        GS["GeminiService\n5 prompt modes + TTS\ndebate register\nrubric from shared config"]
-        GROQ["GroqService\nReasoning (GPT-OSS 120B\n→ Qwen 3.8 27B → GPT-OSS 20B)\nSTT (Whisper Large-v3 → Turbo)"]
-        ELS["ElevenLabsService\nScribe STT\nquota-trim retry"]
-        ETTS["EdgeTtsService\nMicrosoft Edge TTS fallback"]
+        GRS["GroqReasoningService\nReasoning (3-model fallback)\nMotion, Turns, Rewrites, Adjudication"]
+        GSS["GroqSpeechToTextService\nSTT (Whisper 2-model fallback)"]
+        GTS["GeminiTtsService\nTTS (Gemini)"]
+        ESS["ElevenLabsSpeechToTextService\nSTT fallback (Scribe)"]
+        ETS["EdgeTtsService\nTTS fallback (Edge TTS)"]
+        STS["SpeechToTextService\nSTT orchestrator\nGroq → ElevenLabs → Web Speech"]
         DB[("SQLite\nusers · motions · personas\ndebates · rounds\nturns · turn_rewrites\nadjudications")]
-        DISK[("Private Disk\nstorage/app/private/audio/\nuser WebM · AI MP3")]
+        DISK[("Private Disk\nstorage/app/private/audio/\nuser WebM · AI MP3/WAV")]
     end
 
-    Gemini["Gemini 3.8 Flash-Lite TTS\nGoogle AI Studio REST API"]
-    GroqAPI["Groq API\nGPT-OSS 120B / Qwen 3.8 27B / GPT-OSS 20B\nWhisper Large-v3 / Turbo"]
+    Gemini["Gemini TTS\nGoogle AI Studio REST API"]
+    GroqAPI["Groq API\nReasoning models + Whisper STT"]
     ElevenLabs["ElevenLabs API\nScribe STT"]
     EdgeTTS["Microsoft Edge TTS\nedge-tts Python package"]
 
@@ -375,13 +370,11 @@ graph TD
     AU --> DB
     DC --> DRE
     DC --> RA
-    DC --> GS
-    GS --> DS
-    DC --> GROQ
-    DC --> ELS
-    DC --> ETTS
-    SC --> GS
-    SC --> GROQ
+    DC --> GRS
+    DC --> STS
+    DC --> GTS
+    DC --> ETS
+    SC --> GRS
     DBC --> ST
     DBC --> DB
 
@@ -389,18 +382,21 @@ graph TD
     HC --> POL
     SC --> POL
 
-    GS -->|"REST HTTPS\nkey server-side only"| Gemini
-    GROQ -->|"REST HTTPS\nkey server-side only"| GroqAPI
-    ELS -->|"REST HTTPS\nkey server-side only"| ElevenLabs
-    ETTS -->|"Python subprocess\nno API key"| EdgeTTS
+    GRS -->|"REST HTTPS\nkey server-side only"| GroqAPI
+    GSS -->|"REST HTTPS\nkey server-side only"| GroqAPI
+    GTS -->|"REST HTTPS\nkey server-side only"| Gemini
+    ESS -->|"REST HTTPS\nkey server-side only"| ElevenLabs
+    ETS -->|"Python subprocess\nno API key"| EdgeTTS
 
     DC --> DB
     SC --> DB
     HC --> DB
     DBC --> DB
     ACC --> DB
-    ELS --> DISK
-    ETTS --> DISK
+    GSS --> DISK
+    ESS --> DISK
+    GTS --> DISK
+    ETS --> DISK
     DC --> DISK
 ```
 
@@ -422,11 +418,11 @@ sequenceDiagram
     A->>L: POST /debates/{id}/turns\n(audio blob + phase)
     L->>DISK: save user audio (always)
 
-    L->>GROQ: Whisper Large-v3 STT (language-pinned)
+    L->>GROQ: Whisper whisper-large-v3 STT (language-pinned)
     alt STT ok (≥10 chars)
         GROQ-->>L: user transcript
     else STT fails or empty
-        L->>GROQ: Whisper Large-v3 Turbo STT
+        L->>GROQ: Whisper whisper-large-v3-turbo STT
         alt STT ok
             GROQ-->>L: user transcript
         else STT fails
@@ -440,13 +436,13 @@ sequenceDiagram
     end
 
     alt STT ok path
-        L->>GROQ: generateDebateTurn\n(GPT-OSS 120B → Qwen 3.8 27B → GPT-OSS 20B)
+        L->>GROQ: generateDebateTurn\n(openai/gpt-oss-120b → qwen/qwen3.8-27b → openai/gpt-oss-20b)
         GROQ-->>L: ai_text
     end
 
-    L->>GEM: Gemini 3.8 Flash-Lite TTS synthesize
+    L->>GEM: Gemini gemini-3.8-flash-lite-tts TTS synthesize
     alt Gemini TTS ok
-        GEM-->>L: mp3 audio
+        GEM-->>L: audio (wav/mp3)
     else Gemini TTS fails
         L->>ETTS: Microsoft Edge TTS synthesize
         alt Edge TTS ok
@@ -462,25 +458,24 @@ sequenceDiagram
     A->>U: swap transcript HTML\nplay AI audio
 ```
 
-### 3. Gemini Prompt Modes
+### 3. Service Prompt Modes
 
 ```mermaid
 flowchart LR
-    GEM["Gemini 3.8 Flash-Lite TTS\ngenerativelanguage.googleapis.com"]
+    GRS["GroqReasoningService\nGroq Chat Completions API"]
+    GTS["GeminiTtsService\ngenerativelanguage.googleapis.com"]
 
     A["A Motion Generation\nlanguage + category\n→ motion text"]
-    B["B Debate Turn\n(Groq reasoning models)\nsystem_prompt\n+ persona + register\n+ difficulty\n+ stage brief\n(phase + slot\n+ speech answered)\n+ full transcript\n→ ai_text"]
-    B2["B2 Multimodal Fallback\nbase64 audio/webm\n+ same stage brief as B\n→ {transcript, ai_text}"]
+    B["B Debate Turn\nsystem_prompt\n+ persona + register\n+ difficulty\n+ stage brief\n(phase + slot\n+ speech answered)\n+ full transcript\n→ ai_text"]
     C["C Argument Rewrite\nslot-aware coaching prompt\n→ {rewritten_text,\nexplanation_bullets}"]
     D["D Adjudication\nfull transcript + motion\n+ rubric instructions\n→ {matter_score,\nmanner_score, method_score,\ntotal_score, fallacies,\nfeedback_bullets, verdict}"]
-    TTS["TTS Text-to-Speech\nGemini 3.8 Flash-Lite TTS\n→ playable audio"]
+    TTS["TTS Text-to-Speech\nGemini TTS\n→ playable audio"]
 
-    GEM --- A
-    GEM --- B
-    GEM --- B2
-    GEM --- C
-    GEM --- D
-    GEM --- TTS
+    GRS --- A
+    GRS --- B
+    GRS --- C
+    GRS --- D
+    GTS --- TTS
 
     note1["All calls go through\nLaravel backend only.\nAPI key never exposed\nto the browser."]
 ```
@@ -490,9 +485,9 @@ flowchart LR
 ```mermaid
 flowchart TD
     subgraph STT["Speech-to-Text Fallback"]
-        S1["Groq Whisper Large-v3\nwhisper-large-v3\nlanguage-pinned"]
+        S1["Groq Whisper\nwhisper-large-v3\nlanguage-pinned"]
         S2{transcript\n≥10 chars?}
-        S3["Groq Whisper Large-v3 Turbo\nwhisper-large-v3-turbo"]
+        S3["Groq Whisper Fallback\nwhisper-large-v3-turbo"]
         S3b{transcript\n≥10 chars?}
         S4["ElevenLabs Scribe STT"]
         S5["Web Speech API\nbrowser fallback"]
@@ -511,7 +506,7 @@ flowchart TD
     end
 
     subgraph TTS["Text-to-Speech Fallback"]
-        T1["Gemini 3.8 Flash-Lite TTS\ngemini-3.8-flash-lite-tts"]
+        T1["Gemini TTS\ngemini-3.8-flash-lite-tts"]
         T2{fail?}
         T3["Microsoft Edge TTS\nedge-tts Python package"]
         T4{fail?}
@@ -526,11 +521,11 @@ flowchart TD
     end
 
     subgraph REASON["AI Reasoning Fallback"]
-        R1["GPT-OSS 120B\nopenai/gpt-oss-120b"]
+        R1["openai/gpt-oss-120b"]
         R2{fail?}
-        R3["Qwen 3.8 27B\nqwen/qwen3.8-27b"]
+        R3["qwen/qwen3.8-27b"]
         R4{fail?}
-        R5["GPT-OSS 20B\nopenai/gpt-oss-20b"]
+        R5["openai/gpt-oss-20b"]
         R6{fail?}
         R7["Graceful error\nall models exhausted"]
 
@@ -546,12 +541,12 @@ flowchart TD
     end
 
     subgraph MOT["Motion Generation Fallback"]
-        M1["Groq GPT-OSS 120B\ntext generation"]
+        M1["Groq openai/gpt-oss-120b\ntext generation"]
         M2{fail?}
         M3["Random motion from\ncurated en/bn fallback lists"]
 
         M1 --> M2
-        M2 -->|ok| DONE7["Gemini motion"]
+        M2 -->|ok| DONE7["Groq motion"]
         M2 -->|fail| M3
     end
 ```
@@ -566,7 +561,7 @@ erDiagram
         text text_bn
         string category
         enum source "manual | generated"
-        timestamps created_at
+        timestamps created_at updated_at
     }
 
     personas {
@@ -574,9 +569,7 @@ erDiagram
         string name
         text description
         text system_prompt
-        string elevenlabs_voice_id
-        string elevenlabs_voice_id_bn "nullable"
-        timestamps created_at
+        timestamps created_at updated_at
     }
 
     users {
@@ -586,7 +579,7 @@ erDiagram
         timestamp email_verified_at
         string password
         string remember_token
-        timestamps created_at
+        timestamps created_at updated_at
     }
 
     debates {
@@ -600,15 +593,17 @@ erDiagram
         enum mode "tournament | sparring"
         enum language "en | bn"
         enum status "setup | in_progress | adjudicated"
-        timestamps created_at
+        string ai_provider "nullable"
+        text ai_error "nullable"
+        timestamps created_at updated_at
     }
 
     rounds {
         uuid id PK
         uuid debate_id FK
-        enum phase "opening | rebuttal | closing | null"
+        enum phase "opening | rebuttal | closing | null" "nullable"
         int phase_order
-        timestamps created_at
+        timestamps created_at updated_at
     }
 
     turns {
@@ -617,8 +612,10 @@ erDiagram
         enum speaker "user | ai"
         text transcript
         string audio_path
+        string audio_provider "nullable"
+        text audio_error "nullable"
         string ai_move_type
-        timestamps created_at
+        timestamps created_at updated_at
     }
 
     turn_rewrites {
@@ -627,7 +624,7 @@ erDiagram
         text original_text
         text rewritten_text
         json explanation_bullets
-        timestamps created_at
+        timestamps created_at updated_at
     }
 
     adjudications {
@@ -640,7 +637,7 @@ erDiagram
         json fallacies
         json feedback_bullets
         string verdict
-        timestamps created_at
+        timestamps created_at updated_at
     }
 
     motions    ||--o{ debates       : "used in"
@@ -694,7 +691,7 @@ stateDiagram-v2
     Setup --> Sparring : mode = sparring
     Sparring --> DebateComplete
 
-    DebateComplete --> Adjudicated : POST /debates/{id}/adjudicate<br/>Gemini returns scored JSON
+    DebateComplete --> Adjudicated : POST /debates/{id}/adjudicate<br/>Groq returns scored JSON
     Adjudicated --> [*] : view feedback sheet
 ```
 
@@ -706,9 +703,9 @@ stateDiagram-v2
 | Frontend | Blade, Tailwind CSS v4 (Vite), Alpine.js (bundled via Vite, with a CDN fallback if the bundle fails to load) |
 | Database | SQLite (portable) |
 | Auth | Laravel session guard + `DebatePolicy` (no third-party auth provider) |
-| AI reasoning | Groq: GPT-OSS 120B (`openai/gpt-oss-120b`), with Qwen 3.8 27B (`qwen/qwen3.8-27b`) and GPT-OSS 20B (`openai/gpt-oss-20b`) fallbacks |
-| Speech-to-text | Groq Whisper Large-v3 (`whisper-large-v3`), then Whisper Large-v3 Turbo (`whisper-large-v3-turbo`), ElevenLabs STT, then browser Web Speech API |
-| Text-to-speech | Gemini 3.8 Flash-Lite TTS (`gemini-3.8-flash-lite-tts`), with Microsoft Edge TTS fallback |
+| AI reasoning | Groq: `openai/gpt-oss-120b` primary, with `qwen/qwen3.8-27b` and `openai/gpt-oss-20b` fallbacks |
+| Speech-to-text | Groq Whisper `whisper-large-v3`, then `whisper-large-v3-turbo`, ElevenLabs Scribe, then browser Web Speech API |
+| Text-to-speech | Gemini `gemini-3.8-flash-lite-tts`, with Microsoft Edge TTS fallback |
 | Audio | Browser `MediaRecorder` → WebM blob → server, stored on the private disk |
 | Deployment | Docker (nginx + php-fpm) on Render's free tier |
 
@@ -723,6 +720,16 @@ stateDiagram-v2
   - `GROQ_API_KEY` (Groq)
   - `GEMINI_API_KEY` (Google AI Studio)
   - `ELEVENLABS_API_KEY` (ElevenLabs)
+- **Model configuration (optional — defaults shown):**
+  | Variable | Default Model |
+  |---|---|
+  | `GROQ_REASONING_MODEL` | `openai/gpt-oss-120b` |
+  | `GROQ_REASONING_FALLBACK_MODEL_1` | `qwen/qwen3.8-27b` |
+  | `GROQ_REASONING_FALLBACK_MODEL_2` | `openai/gpt-oss-20b` |
+  | `GROQ_STT_MODEL` | `whisper-large-v3` |
+  | `GROQ_STT_FALLBACK_MODEL` | `whisper-large-v3-turbo` |
+  | `GEMINI_TTS_MODEL` | `gemini-3.8-flash-lite-tts` |
+  | `ELEVENLABS_STT_MODEL` | `scribe_v1` |
 - **Optional configuration:**
   | Variable | Purpose |
   |---|---|
@@ -730,13 +737,6 @@ stateDiagram-v2
   | `SESSION_SECURE_COOKIE` | Set `true` in production so the session cookie is HTTPS-only. Left unset locally so it works over `http://localhost`. |
   | `SESSION_SAME_SITE` | `lax` (default), `strict` or `none`. |
   | `SESSION_HTTP_ONLY` | `true` by default — the cookie is not readable from JavaScript. |
-  | `GROQ_REASONING_MODEL` | Primary reasoning model (default: `openai/gpt-oss-120b`) |
-  | `GROQ_REASONING_FALLBACK_MODEL_1` | First reasoning fallback (default: `qwen/qwen3.8-27b`) |
-  | `GROQ_REASONING_FALLBACK_MODEL_2` | Second reasoning fallback (default: `openai/gpt-oss-20b`) |
-  | `GROQ_STT_MODEL` | Primary STT model (default: `whisper-large-v3`) |
-  | `GROQ_STT_FALLBACK_MODEL` | STT fallback model (default: `whisper-large-v3-turbo`) |
-  | `GEMINI_TTS_MODEL` | Primary TTS model (default: `gemini-3.8-flash-lite-tts`) |
-  | `ELEVENLABS_STT_MODEL` | ElevenLabs STT model identifier (configured per ElevenLabs supported models) |
   | `.env.local.example` | Local development template; `composer setup` copies it to `.env` when needed. |
   | `.env.production.example` | Render production template; copy its values into Render environment variables. |
 
@@ -763,22 +763,6 @@ Set your API keys in `.env`:
 GROQ_API_KEY=your_key_here
 GEMINI_API_KEY=your_key_here
 ELEVENLABS_API_KEY=your_key_here
-
-# AI Model Configuration (all have sensible defaults)
-GROQ_REASONING_MODEL=openai/gpt-oss-120b
-GROQ_REASONING_FALLBACK_MODEL_1=qwen/qwen3.8-27b
-GROQ_REASONING_FALLBACK_MODEL_2=openai/gpt-oss-20b
-GROQ_STT_MODEL=whisper-large-v3
-GROQ_STT_FALLBACK_MODEL=whisper-large-v3-turbo
-GEMINI_TTS_MODEL=gemini-3.8-flash-lite-tts
-ELEVENLABS_STT_MODEL=
-```
-
-The seeders also create the [demo account](#demo-account) — override the password in `.env` for anything public:
-```env
-SEED_ACCOUNT_NAME="Demo Debater"
-SEED_ACCOUNT_EMAIL=demo@rostrum.app
-SEED_ACCOUNT_PASSWORD=rostrum-demo
 ```
 
 Run the app:
@@ -850,10 +834,12 @@ php artisan test
 │   └── Services/
 │       ├── DebateRoundEngine.php          # 3-phase Parliamentary engine & Closing reversal logic
 │       ├── DebateStage.php                # Who speaks when: each side's brief, the answering-speech rule, phase budgets
-│       ├── GroqService.php                # Reasoning (GPT-OSS 120B → Qwen 3.8 27B → GPT-OSS 20B) & STT (Whisper Large-v3 → Turbo)
-│       ├── GeminiService.php              # 5 prompt modes + TTS, debate register, rubric from shared config
-│       ├── ElevenLabsService.php          # ElevenLabs Scribe STT fallback
-│       └── EdgeTtsService.php             # Microsoft Edge TTS fallback
+│       ├── GroqReasoningService.php       # Reasoning (3-model fallback): motion, debate turns, rewrites, adjudication
+│       ├── GroqSpeechToTextService.php    # STT via Groq Whisper (2-model fallback)
+│       ├── ElevenLabsSpeechToTextService.php # STT fallback via ElevenLabs Scribe
+│       ├── SpeechToTextService.php        # STT orchestrator: Groq → ElevenLabs → Web Speech
+│       ├── GeminiTtsService.php           # TTS via Gemini
+│       └── EdgeTtsService.php             # TTS fallback via Microsoft Edge TTS
 ├── config/
 │   └── debate.php                         # Phase durations, slot-aware word counts, the debate register, per-slot stage profiles, side labels, difficulty prompts, the shared rubric, seed account & model settings
 ├── database/
@@ -899,9 +885,9 @@ php artisan test
 motions          — text_en, text_bn, category, source (manual/generated)
 personas         — name, description, system_prompt
 users            — name, email (unique), password, remember_token, email_verified_at
-debates          — session_id, user_id (nullable), motion_id, user_side, persona_id, difficulty, mode, language, status
+debates          — session_id, user_id (nullable), motion_id, user_side, persona_id, difficulty, mode, language, status, ai_provider, ai_error
 rounds           — debate_id, phase (opening/rebuttal/closing/null), phase_order
-turns            — round_id, speaker (user/ai), transcript, audio_path, ai_move_type
+turns            — round_id, speaker (user/ai), transcript, audio_path, audio_provider, audio_error, ai_move_type
 turn_rewrites    — turn_id, original_text, rewritten_text, explanation_bullets (JSON)
 adjudications    — debate_id, matter/manner/method/total scores, fallacies, feedback, verdict
 ```
@@ -910,7 +896,7 @@ All IDs are UUIDs (`HasUuids`) except `users` (auto-increment). All child tables
 
 `debates.user_id` is nullable at the schema level so debates created before accounts existed are not lost — the `SeedAccountSeeder` adopts those orphans and gives them an owner. Every debate created through the app today belongs to the signed-in account, and only its owner may open, play, adjudicate or delete it.
 
-`turns.audio_path` holds a bare **file name**, not a URL. The file lives on the private disk and is streamed back through the ownership-checked audio endpoint.
+`debates.ai_provider` records which Groq model produced the AI response; `debates.ai_error` holds any reasoning failure message. `turns.audio_provider` records which TTS service produced the audio (`gemini` or `edge_tts`); `turns.audio_error` holds any TTS failure message. The audio file name is stored in `turns.audio_path` — the file lives on the private disk and is streamed back through the ownership-checked audio endpoint.
 
 ## Known Limitations
 
@@ -920,3 +906,6 @@ All IDs are UUIDs (`HasUuids`) except `users` (auto-increment). All child tables
 
 ## Author
 Developed by [Atia Farha](https://github.com/atia-farha).
+
+## Licence
+Copyright (c) Atia Farha. All rights reserved. For more information, read [LICENSE](LICENSE).

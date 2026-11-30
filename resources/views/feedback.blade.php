@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Adjudication Report — Rostrum')
+@section('title', 'Adjudication Report | Rostrum')
 
 {{--
     The adjudication report.

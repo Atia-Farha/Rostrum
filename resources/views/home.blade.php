@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Rostrum — AI Debate Training Platform')
-@section('meta_description', 'Practice competitive debate against an AI opponent in English or Bangla — with expert adjudication feedback.')
+@section('title', 'Rostrum | AI Debate Training Platform')
+@section('meta_description', 'Practice competitive debate against an AI opponent in English or Bangla with expert adjudication feedback.')
 @section('body_class', 'is-landing')
 
 {{-- The landing page keeps the nav but drops the four dashboard links.
@@ -123,7 +123,7 @@
 
             {{-- Card 2: Argument Rewrite Assistant (span 5 on md+) --}}
             <div class="landing-bento-card landing-bento-card--five">
-                <div class="landing-bento-icon landing-bento-icon--amber">
+                <div class="landing-bento-icon">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                 </div>
                 <h3 class="landing-bento-title">Live Argument Rewriting</h3>
@@ -132,7 +132,7 @@
 
             {{-- Card 3: Championship Adjudication (span 4 on md+) --}}
             <div class="landing-bento-card landing-bento-card--third">
-                <div class="landing-bento-icon landing-bento-icon--sky">
+                <div class="landing-bento-icon">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                 </div>
                 <h3 class="landing-bento-title">Formal Adjudication</h3>
@@ -141,7 +141,7 @@
 
             {{-- Card 4: English & Bangla Modes (span 4 on md+) --}}
             <div class="landing-bento-card landing-bento-card--third">
-                <div class="landing-bento-icon landing-bento-icon--purple">
+                <div class="landing-bento-icon">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
                 </div>
                 <h3 class="landing-bento-title">English &amp; Bangla Parity</h3>
@@ -150,7 +150,7 @@
 
             {{-- Card 5: Tournament & Sparring Formats (span 4 on md+) --}}
             <div class="landing-bento-card landing-bento-card--third">
-                <div class="landing-bento-icon landing-bento-icon--green">
+                <div class="landing-bento-icon">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
                 </div>
                 <h3 class="landing-bento-title">Tournament &amp; Sparring</h3>
@@ -234,7 +234,7 @@
             </h2>
             <p class="landing-cta-desc">
                 @auth
-                    Start your first debate session in under a minute — just pick a motion and begin.
+                    Start your first debate session in under a minute. Just pick a motion and begin.
                 @else
                     Create a free account in under a minute, then pick a motion and begin.
                 @endauth
@@ -257,9 +257,7 @@
                     Rostrum
                 </a>
                 <p class="landing-footer-blurb">
-                    Structured debate training with formal adjudication —
-                    scored on the Matter, Manner and Method rubric used in
-                    competitive university debate.
+                    An AI debate training platform powered by Groq AI for reasoning, Groq Whisper for STT, and Gemini for TTS.
                 </p>
             </div>
 
@@ -298,10 +296,7 @@
         {{-- Legal bar. --}}
         <div class="landing-container landing-footer-bar">
             <p class="landing-footer-legal">
-                &copy; {{ date('Y') }} Rostrum. All rights reserved.
-            </p>
-            <p class="landing-footer-tech">
-                Powered by <strong>Groq AI reasoning</strong>, <strong>Groq Whisper</strong>, and <strong>Gemini TTS</strong>
+                &copy; {{ date('Y') }} <a href="https://github.com/Atia-Farha" target="_blank">Atia Farha</a>. All rights reserved.
             </p>
         </div>
     </footer>
