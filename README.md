@@ -30,17 +30,17 @@ An AI debate training platform powered by **Groq** for reasoning (motion generat
 		- [12. Language Parity (English / Bangla)](#12-language-parity-english--bangla)
 		- [13. Arena Layout \& Accessibility](#13-arena-layout--accessibility)
 		- [13a. The Workspace Shell](#13a-the-workspace-shell)
-- [How We Used the APIs](#how-we-used-the-apis)
-	- [Groq API](#groq-api)
-	- [Gemini API (via Google AI Studio)](#gemini-api-via-google-ai-studio)
-	- [ElevenLabs API](#elevenlabs-api)
-- [Architecture](#architecture)
-	- [1. System Overview](#1-system-overview)
-	- [2. Per-Turn Data Flow (Tournament Mode)](#2-per-turn-data-flow-tournament-mode)
-	- [3. Service Prompt Modes](#3-service-prompt-modes)
-	- [4. Fallback Chain](#4-fallback-chain)
-	- [5. Database Schema (ER Diagram)](#5-database-schema-er-diagram)
-	- [6. Debate Round State Machine](#6-debate-round-state-machine)
+	- [How We Used the APIs](#how-we-used-the-apis)
+		- [Groq API](#groq-api)
+		- [Gemini API (via Google AI Studio)](#gemini-api-via-google-ai-studio)
+		- [ElevenLabs API](#elevenlabs-api)
+	- [Architecture](#architecture)
+		- [1. System Overview](#1-system-overview)
+		- [2. Per-Turn Data Flow (Tournament Mode)](#2-per-turn-data-flow-tournament-mode)
+		- [3. Service Prompt Modes](#3-service-prompt-modes)
+		- [4. Fallback Chain](#4-fallback-chain)
+		- [5. Database Schema (ER Diagram)](#5-database-schema-er-diagram)
+		- [6. Debate Round State Machine](#6-debate-round-state-machine)
 	- [Tech Stack](#tech-stack)
 	- [Requirements](#requirements)
 	- [Deployment](#deployment)
@@ -60,10 +60,9 @@ An AI debate training platform powered by **Groq** for reasoning (motion generat
 
 Sign in with the seeded account to see the product with a record already on it — a completed debate and its adjudication report:
 
-| | |
-|---|---|
-| **Email** | `demo@rostrum.app` |
-| **Password** | `rostrum-demo` |
+| Email              | Password       |
+|--------------------|----------------|
+| `demo@rostrum.app` | `rostrum-demo` |
 
 The same panel is on the live sign-in screen under **"Try the demo account"**, with a button that fills both fields for you.
 
@@ -561,7 +560,8 @@ erDiagram
         text text_bn
         string category
         enum source "manual | generated"
-        timestamps created_at updated_at
+        datetime created_at
+        datetime updated_at
     }
 
     personas {
@@ -569,7 +569,8 @@ erDiagram
         string name
         text description
         text system_prompt
-        timestamps created_at updated_at
+        datetime created_at
+        datetime updated_at
     }
 
     users {
@@ -579,13 +580,14 @@ erDiagram
         timestamp email_verified_at
         string password
         string remember_token
-        timestamps created_at updated_at
+        datetime created_at
+        datetime updated_at
     }
 
     debates {
         uuid id PK
         string session_id
-        bigint user_id FK "nullable"
+        bigint user_id FK
         uuid motion_id FK
         uuid persona_id FK
         enum user_side "government | opposition"
@@ -593,17 +595,19 @@ erDiagram
         enum mode "tournament | sparring"
         enum language "en | bn"
         enum status "setup | in_progress | adjudicated"
-        string ai_provider "nullable"
-        text ai_error "nullable"
-        timestamps created_at updated_at
+        string ai_provider
+        text ai_error
+        datetime created_at
+        datetime updated_at
     }
 
     rounds {
         uuid id PK
         uuid debate_id FK
-        enum phase "opening | rebuttal | closing | null" "nullable"
+        enum phase "opening | rebuttal | closing | null"
         int phase_order
-        timestamps created_at updated_at
+        datetime created_at
+        datetime updated_at
     }
 
     turns {
@@ -612,10 +616,11 @@ erDiagram
         enum speaker "user | ai"
         text transcript
         string audio_path
-        string audio_provider "nullable"
-        text audio_error "nullable"
+        string audio_provider
+        text audio_error
         string ai_move_type
-        timestamps created_at updated_at
+        datetime created_at
+        datetime updated_at
     }
 
     turn_rewrites {
@@ -624,7 +629,8 @@ erDiagram
         text original_text
         text rewritten_text
         json explanation_bullets
-        timestamps created_at updated_at
+        datetime created_at
+        datetime updated_at
     }
 
     adjudications {
@@ -637,7 +643,8 @@ erDiagram
         json fallacies
         json feedback_bullets
         string verdict
-        timestamps created_at updated_at
+        datetime created_at
+        datetime updated_at
     }
 
     motions    ||--o{ debates       : "used in"
