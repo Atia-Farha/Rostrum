@@ -108,7 +108,7 @@
                     </div>
                 @endif
 
-                @foreach ($navGroups as $groupLabel => $groupItems)
+@foreach ($navGroups as $groupLabel => $groupItems)
                     {{-- Each group is named for screen readers as well as
                          for the eye — the label is not decoration. --}}
                     <div class="app-side-group" role="group" aria-labelledby="app-side-group-{{ $loop->index }}">
@@ -119,41 +119,18 @@
                                class="app-side-link {{ request()->routeIs($item['route']) ? 'is-active' : '' }}"
                                @click="sidebarOpen = false"
                                @if (request()->routeIs($item['route'])) aria-current="page" @endif>
-                                {!! $item['icon'] !!}
-                                <span class="app-side-text">{{ $item['label'] }}</span>
-                            </a>
+                                 {!! $item['icon'] !!}
+                                 <span class="app-side-text">{{ $item['label'] }}</span>
+                             </a>
                         @endforeach
                     </div>
                 @endforeach
-
-                {{-- Signing out lives in the rail rather than in a popover.
-                     A menu that held one button was a click for nothing,
-                     and the destinations it used to repeat are already
-                     listed directly above it. It sits below a rule, so
-                     ending the session reads as a different act from
-                     moving around the product. --}}
-                <div class="app-side-group app-side-group--session">
-                    <hr class="app-side-sep">
-
-                    <form action="{{ route('logout') }}" method="POST" class="app-side-form">
-                        @csrf
-                        <button type="submit" class="app-side-link is-danger" @click="sidebarOpen = false">
-                            {!! $iconSignOut !!}
-                            <span class="app-side-text">Sign Out</span>
-                        </button>
-                    </form>
-                </div>
             </nav>
         </div>
 
-        {{-- 4 · Identity ---------------------------------------------------- --}}
-        {{-- The account block states who you are. It sits directly under
-             the destinations rather than pinned to the foot of the rail:
-             a fixed foot left a tall empty gap below the last link, and
-             on a phone that gap read as clutter rather than breathing
-             room. --}}
+        {{-- 4 · Identity (pinned to bottom) ---------------------------------- --}}
         @auth
-            <div class="app-side-user">
+            <div class="app-side-user app-side-user--bottom">
                 <span class="app-side-user-avatar" aria-hidden="true">{{ $currentUser->initials() }}</span>
                 <span class="app-side-user-body">
                     <span class="app-side-user-name">{{ $currentUser->name }}</span>
@@ -161,7 +138,7 @@
                 </span>
             </div>
         @else
-            <div class="app-side-user">
+            <div class="app-side-user app-side-user--bottom">
                 <div class="app-side-guest">
                     <a href="{{ route('login') }}" class="surf-btn surf-btn-outline surf-btn-sm">Sign In</a>
                     <a href="{{ route('register') }}" class="surf-btn surf-btn-primary surf-btn-sm">Create Account</a>

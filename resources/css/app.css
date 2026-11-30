@@ -3505,18 +3505,22 @@
         color: var(--form-danger);
     }
 
-    /* ---- Band 3: Identity ---------------------------------------------
-       The account block states who you are. It is pinned to the foot of
-       the rail so that answer is always in the same place. */
-    .app-side-user {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-        flex-shrink: 0;
-        padding: 0.8rem 1rem;
-        border-top: 1px solid var(--color-border);
-        background: var(--color-bg);
-    }
+/* ---- Band 3: Identity ---------------------------------------------
+   The account block states who you are. It is pinned to the foot of
+   the rail so that answer is always in the same place. */
+.app-side-user {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+    padding: 0.8rem 1rem;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-bg);
+}
+
+.app-side-user--bottom {
+    margin-top: auto;
+}
 
     .app-side-user-avatar {
         display: inline-flex;
@@ -4211,6 +4215,52 @@
         font-variant-numeric: tabular-nums;
     }
 
+    /* ---- Pagination ---- */
+    .surf-pagination {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+    }
+
+    .surf-page-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 2.25rem;
+        height: 2.25rem;
+        padding: 0 0.5rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--color-text-muted);
+        background: var(--card-surface-2);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius);
+        text-decoration: none;
+        transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .surf-page-link:hover {
+        color: var(--color-text);
+        background: var(--card-surface);
+        border-color: var(--card-border-hover);
+    }
+
+    .surf-page-link--current {
+        color: #fff;
+        background: var(--color-accent);
+        border-color: var(--color-accent);
+        cursor: default;
+    }
+
+    .surf-page-link--disabled {
+        color: var(--color-text-dim);
+        background: var(--card-surface-2);
+        border-color: var(--card-border);
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+
     /* ---- Grade badge ----
        The mark a round earned, stated with the number that produced
        it. It sits in the page header, so it has to read at a glance
@@ -4674,7 +4724,7 @@
        order is reversed, so the control always says which way the
        column runs. */
     .surf-sort-icon {
-        opacity: 0;
+        opacity: 0.4;
         transition:
             opacity 0.5s ease,
             transform 0.5s ease;

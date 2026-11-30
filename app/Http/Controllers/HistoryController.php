@@ -25,30 +25,73 @@ class HistoryController extends Controller
     {
         $userId = $request->user()->id;
 
-        $debates = Debate::with(['motion', 'persona', 'adjudication'])
-            ->where('user_id', $userId)
-            ->orderBy('created_at', 'desc')
-            ->get();
+        $perPage = 15;
 
-        // Default tab = the mode the user has records for, so the history
-        // page never opens on an empty tab. With no records at all there
-        // is nothing to prefer, and the page opens on Tournament — the
-        // primary format, and the first tab on the page.
-        $defaultTab = $debates->isEmpty() || $debates->contains(fn ($d) => $d->mode === DebateMode::Tournament)
-            ? 'tournament'
-            : 'sparring';
+        // Build base query with all filters except tab (tab is applied for pagination only)
+        $baseQuery = Debate::with(['motion', 'persona', 'adjudication'])
+            ->where('user_id', $userId);
 
-        $tournamentCount = $debates->where('mode', DebateMode::Tournament)->count();
-        $sparringCount = $debates->where('mode', DebateMode::Sparring)->count();
+        // Apply server-side filters if provided
+        if ($request->filled('status') && $request->status !== 'all') {
+            $status = $request->status;
+            if ($status === 'adjudicated') {
+                $baseQuery->adjudicated();
+            } elseif ($status === 'in_progress') {
+                $baseQuery->inProgress();
+            }
+        }
 
-        // The delete button is only shown on debates the viewer actually owns,
-        // so nobody is offered an action that would be rejected. Every row
-        // in this list is the viewer's own, so every row is deletable —
-        // the check is kept because the list and the rule must not drift.
-        $deletableIds = $debates
-            ->filter(fn (Debate $debate) => $debate->user_id === $userId)
-            ->pluck('id')
-            ->all();
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $baseQuery->whereHas('motion', function ($q) use ($search) {
+                $q->where('text_en', 'like', "%{$search}%")
+                  ->orWhere('text_bn', 'like', "%{$search}%");
+            });
+        }
+
+        // Determine default tab from full filtered results (before tab filter)
+        $hasTournament = (clone $baseQuery)->where('mode', DebateMode::Tournament)->exists();
+        $hasSparring = (clone $baseQuery)->where('mode', DebateMode::Sparring)->exists();
+
+        $requestedTab = $request->get('tab');
+        if ($requestedTab && in_array($requestedTab, ['tournament', 'sparring'], true)) {
+            $defaultTab = $requestedTab;
+        } elseif ($hasTournament) {
+            $defaultTab = 'tournament';
+        } elseif ($hasSparring) {
+            $defaultTab = 'sparring';
+        } else {
+            $defaultTab = 'tournament';
+        }
+
+        // Apply tab filter for pagination
+        $tab = $request->get('tab');
+        if ($tab && in_array($tab, ['tournament', 'sparring'], true)) {
+            $baseQuery->where('mode', DebateMode::tryFrom($tab));
+        }
+
+        // Apply server-side sorting
+        $sort = $request->get('sort', 'newest');
+        $query = clone $baseQuery;
+        match ($sort) {
+            'oldest' => $query->orderBy('created_at', 'asc'),
+            'highest' => $query->leftJoin('adjudications', 'debates.id', '=', 'adjudications.debate_id')
+                ->orderBy('adjudications.total_score', 'desc')
+                ->select('debates.*'),
+            'lowest' => $query->leftJoin('adjudications', 'debates.id', '=', 'adjudications.debate_id')
+                ->orderBy('adjudications.total_score', 'asc')
+                ->select('debates.*'),
+            default => $query->orderBy('created_at', 'desc'),
+        };
+
+        $debates = $query->paginate($perPage)->withQueryString();
+
+        // Get filtered counts for tab badges (with search/status filters, without tab filter)
+        $tournamentCount = (clone $baseQuery)->where('mode', DebateMode::Tournament)->count();
+        $sparringCount = (clone $baseQuery)->where('mode', DebateMode::Sparring)->count();
+
+        // Get all deletable IDs from filtered results (all pages)
+        $deletableIds = (clone $baseQuery)->pluck('id')->all();
 
         return view('history', compact(
             'debates', 'defaultTab', 'tournamentCount', 'sparringCount', 'deletableIds'

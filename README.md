@@ -29,7 +29,6 @@ An AI debate training platform powered by **Groq** for reasoning (motion generat
 		- [11. Security Model](#11-security-model)
 		- [12. Language Parity (English / Bangla)](#12-language-parity-english--bangla)
 		- [13. Arena Layout \& Accessibility](#13-arena-layout--accessibility)
-		- [13a. The Workspace Shell](#13a-the-workspace-shell)
 	- [How We Used the APIs](#how-we-used-the-apis)
 		- [Groq API](#groq-api)
 		- [Gemini API (via Google AI Studio)](#gemini-api-via-google-ai-studio)
@@ -283,12 +282,6 @@ The arena is the screen a debater actually uses, so it was rebuilt around a few 
 - **The clock belongs to the phase.** Each phase has its own budget (Opening 3 min, Rebuttal and Closing 2 min), and the timer resets to the *current* phase's budget whenever the phase changes. It used to reset to a single global value, so the Opening's 180-second clock carried into the Rebuttal and the Closing — a debater reading a 120-second phase against a 180-second timer.
 - **Keyboard shortcuts, declared in the markup.** A shortcut is declared with `data-nav-shortcut="n"` on the element it activates, so the badge beside the shortcut and the shortcut itself come from one source and cannot disagree. The handler stays out of the way while the user is typing: anything inside an input, a textarea, a select or a contenteditable region is left alone, and a modifier key means the keystroke belongs to the browser or the OS.
 
-### 13a. The Workspace Shell
-Everything behind the account shares one shell.
-
-- **A rail, not a bar.** The signed-in workspace puts its navigation in a persistent side rail — new debate, the four main pages, and sign-out. A menu holding one button was a click for nothing, so sign-out sits in the rail rather than behind an account popover. The landing page is the exception: it is a marketing surface, so it keeps a horizontal bar and offers one button back into the product. The arena used to opt out and carry a strip of its own, which left the one page you cannot leave mid-round with no way out of it — and no navigation at all on a phone, where the rail is the only navigation there is.
-- **The credential screens stand alone.** Sign-in and registration render full-height with their own brand treatment and no site nav, so they do not sit underneath a fixed bar.
-- **One design system.** `resources/css/app.css` carries the whole dark theme — the card surface, the ink ramp, the form controls, the buttons and the print stylesheet — as CSS custom properties, so the overview, the history ledger, the settings panels and the credential screens all sit on the same card.
 ## How We Used the APIs
 
 ### Groq API
@@ -909,7 +902,9 @@ All IDs are UUIDs (`HasUuids`) except `users` (auto-increment). All child tables
 
 - The live site is hosted on Render's free tier and may take a while to load on the first request due to cold starts.
 
-- External AI providers can be rate-limited or unavailable.
+- The live site depends on external AI providers (Groq, Gemini), which may be rate-limited or temporarily unavailable.
+
+- Voice input is limited to Chromium browsers (Chrome, Edge); Safari and Firefox prompt a graceful fallback message.
 
 ## Author
 Developed by [Atia Farha](https://github.com/atia-farha).

@@ -221,7 +221,34 @@
             </div>
         </section>
 
-        {{-- 3 · The account itself. --}}
+        {{-- 3 · Sign Out (common action, first). --}}
+        <section class="surf-settings-panel" id="sign-out" aria-labelledby="signout-heading">
+            <div class="surf-settings-panel-head">
+                <div>
+                    <h2 class="surf-settings-panel-title" id="signout-heading">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        Sign Out
+                    </h2>
+                    <p class="surf-settings-panel-meta">End your current session.</p>
+                </div>
+            </div>
+
+            <div class="surf-settings-panel-body">
+                <p class="surf-prose" style="margin-bottom: 1.1rem;">
+                    You will be signed out of this device. You can sign back in at any time.
+                </p>
+
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="surf-btn surf-btn-secondary" style="width: 100%;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        Sign Out
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        {{-- 4 · Delete Account (destructive, last). --}}
         <section class="surf-settings-panel surf-settings-panel--danger" id="danger-zone" aria-labelledby="danger-heading">
             <div class="surf-settings-panel-head">
                 <div>

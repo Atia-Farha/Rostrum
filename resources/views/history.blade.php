@@ -32,7 +32,7 @@
 
 @section('content')
 
-<div class="surf surf--wide" x-data="historyPage()">
+<div class="surf surf--wide">
 
     {{-- ── Header ──────────────────────────────────────────────────────── --}}
     <div class="surf-head">
@@ -60,71 +60,56 @@
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
                 Sessions
             </h2>
-            {{-- The count of what the table holds. It follows the active
-                 tab and its filters, so it always agrees with the table
-                 below it — a header saying "6 records" above a table
-                 showing four rows is two numbers for one thing, and the
-                 reader is left to work out which of them is the real
-                 one. The server-rendered value is the default tab's
-                 count, so the number does not shift when Alpine takes
-                 over. --}}
-            @php $defaultTabCount = $defaultTab === 'tournament' ? $tournamentCount : $sparringCount; @endphp
-            <span class="surf-panel-meta" x-text="panelCount" aria-live="polite">
-                {{ $defaultTabCount }} {{ \Illuminate\Support\Str::plural('session', $defaultTabCount) }}
+            @php $totalCount = $tournamentCount + $sparringCount; @endphp
+            <span class="surf-panel-meta" aria-live="polite">
+                {{ $totalCount }} {{ \Illuminate\Support\Str::plural('session', $totalCount) }}
             </span>
         </div>
 
-        {{-- Toolbar: what is shown, then how it is narrowed. --}}
+        {{-- Toolbar: filter by format (tabs), then search/status/sort (form) --}}
         <div class="surf-toolbar">
             <div class="surf-segment" role="tablist" aria-label="Filter by debate format">
-                <button type="button" role="tab" class="surf-segment-btn"
-                    x-bind:class="tab === 'tournament' ? 'is-active' : ''"
-                    :aria-selected="tab === 'tournament'"
-                    x-on:click="tab = 'tournament'">
+                <a href="{{ route('history.index', array_merge(request()->query(), ['tab' => 'tournament'])) }}" role="tab" class="surf-segment-btn {{ request('tab', $defaultTab) === 'tournament' ? 'is-active' : '' }}" aria-selected="{{ request('tab', $defaultTab) === 'tournament' }}">
                     Tournament
-                    <span class="surf-segment-count" x-text="tournamentCount">0</span>
-                </button>
-                <button type="button" role="tab" class="surf-segment-btn"
-                    x-bind:class="tab === 'sparring' ? 'is-active' : ''"
-                    :aria-selected="tab === 'sparring'"
-                    x-on:click="tab = 'sparring'">
+                    <span class="surf-segment-count">{{ $tournamentCount }}</span>
+                </a>
+                <a href="{{ route('history.index', array_merge(request()->query(), ['tab' => 'sparring'])) }}" role="tab" class="surf-segment-btn {{ request('tab', $defaultTab) === 'sparring' ? 'is-active' : '' }}" aria-selected="{{ request('tab', $defaultTab) === 'sparring' }}">
                     Sparring
-                    <span class="surf-segment-count" x-text="sparringCount">0</span>
-                </button>
+                    <span class="surf-segment-count">{{ $sparringCount }}</span>
+                </a>
             </div>
 
-            <div class="surf-toolbar-filters">
+            <form method="GET" action="{{ route('history.index') }}" id="history-filters" class="surf-toolbar-filters">
+                <input type="hidden" name="tab" value="{{ request('tab', $defaultTab) }}">
+
                 <div class="surf-search">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <input type="search" x-model="search" placeholder="Search by motion…" aria-label="Search debates by motion">
-                    <button type="button" class="surf-search-clear" x-show="search" x-cloak @click="search = ''" aria-label="Clear search">&times;</button>
+                    <input type="search" name="search" value="{{ request('search') }}" placeholder="Search by motion…" aria-label="Search debates by motion" onchange="this.form.submit()">
+                    @if(request('search'))
+                        <a href="{{ route('history.index', array_merge(request()->except('search'), ['tab' => request('tab', $defaultTab)])) }}" class="surf-search-clear" aria-label="Clear search">&times;</a>
+                    @endif
                 </div>
 
                 <div class="surf-field">
-                    <select class="surf-select" x-model="statusFilter" aria-label="Filter by status">
-                        <option value="all">All statuses</option>
-                        <option value="adjudicated">Adjudicated</option>
-                        <option value="in_progress">In progress</option>
+                    <select name="status" class="surf-select" aria-label="Filter by status" onchange="this.form.submit()">
+                        <option value="all" {{ request('status', 'all') === 'all' ? 'selected' : '' }}>All statuses</option>
+                        <option value="adjudicated" {{ request('status') === 'adjudicated' ? 'selected' : '' }}>Adjudicated</option>
+                        <option value="in_progress" {{ request('status') === 'in_progress' ? 'selected' : '' }}>In progress</option>
                     </select>
                     <svg class="surf-field-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
                 </div>
 
-                {{-- The sort, once the column headers are gone. Below the
-                     stacking breakpoint the table is a list of records
-                     rather than a table, so the sortable headers that
-                     carry the sort on a wide screen are no longer on
-                     the page and the control has to move here. --}}
                 <div class="surf-field surf-sort-field">
                     <label class="surf-sr-only" for="history-sort">Sort sessions</label>
-                    <select id="history-sort" class="surf-select" x-model="sort" aria-label="Sort sessions">
-                        <option value="newest">Newest first</option>
-                        <option value="oldest">Oldest first</option>
-                        <option value="highest">Highest score</option>
-                        <option value="lowest">Lowest score</option>
+                    <select id="history-sort" name="sort" class="surf-select" aria-label="Sort sessions" onchange="this.form.submit()">
+                        <option value="newest" {{ request('sort', 'newest') === 'newest' ? 'selected' : '' }}>Newest first</option>
+                        <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>Oldest first</option>
+                        <option value="highest" {{ request('sort') === 'highest' ? 'selected' : '' }}>Highest score</option>
+                        <option value="lowest" {{ request('sort') === 'lowest' ? 'selected' : '' }}>Lowest score</option>
                     </select>
                     <svg class="surf-field-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
                 </div>
-            </div>
+            </form>
         </div>
 
         @if($debates->isEmpty())
@@ -141,18 +126,28 @@
                         <line x1="16" x2="8" y1="17" y2="17"/>
                     </svg>
                 </div>
-                <h3 class="surf-empty-title">No sessions on record</h3>
-                <p class="surf-empty-text">
-                    Run your first debate and it will be logged here with its score and transcript.
-                </p>
-                <div class="surf-empty-action">
-                    <a href="{{ route('setup') }}" class="surf-btn surf-btn-primary">Start First Debate</a>
-                </div>
+                @if ($defaultTab === 'tournament')
+                    <h3 class="surf-empty-title">No tournament sessions yet</h3>
+                    <p class="surf-empty-text">
+                        Tournament rounds are judged on Matter, Manner and Method and produce a full adjudication report.
+                    </p>
+					<div class="surf-empty-action">
+						<a href="{{ route('setup') }}" class="surf-btn surf-btn-primary">Start Tournament Debate</a>
+					</div>
+                @else
+                    <h3 class="surf-empty-title">No sparring sessions yet</h3>
+                    <p class="surf-empty-text">
+                        Sparring rounds are informal and free-flowing, good for practising quick argument construction.
+                    </p>
+					<div class="surf-empty-action">
+						<a href="{{ route('setup') }}" class="surf-btn surf-btn-primary">Start Sparring Debate</a>
+					</div>
+                @endif
             </div>
 
         @else
 
-            <div class="surf-table-wrap" x-show="visibleCount > 0">
+            <div class="surf-table-wrap">
                 <table class="surf-table surf-table--records">
                     <caption class="surf-sr-only">
                         Every debate session on record, with its opponent, date, status and adjudication score.
@@ -167,11 +162,12 @@
                                  announced by the screen reader through
                                  aria-sort rather than only drawn. --}}
                             <th scope="col" class="col-date"
-                                :aria-sort="sort === 'newest' ? 'descending' : (sort === 'oldest' ? 'ascending' : 'none')">
-                                <button type="button"
-                                        class="surf-sort"
-                                        :class="{ 'is-active': sort === 'newest' || sort === 'oldest', 'is-desc': sort === 'newest' }"
-                                        @click="sort = sort === 'newest' ? 'oldest' : 'newest'">
+                                aria-sort="{{ request('sort', 'newest') === 'oldest' ? 'ascending' : (request('sort', 'newest') === 'newest' ? 'descending' : 'none') }}">
+                                <button type="submit"
+                                        form="history-filters"
+                                        name="sort"
+                                        value="{{ request('sort', 'newest') === 'newest' ? 'oldest' : 'newest' }}"
+                                        class="surf-sort {{ in_array(request('sort', 'newest'), ['newest', 'oldest']) ? 'is-active' : '' }} {{ request('sort', 'newest') === 'newest' ? 'is-desc' : '' }}">
                                     Date
                                     <svg class="surf-sort-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
                                 </button>
@@ -180,11 +176,12 @@
                             <th scope="col" class="col-status">Status</th>
 
                             <th scope="col" class="is-numeric col-score"
-                                :aria-sort="sort === 'highest' ? 'descending' : (sort === 'lowest' ? 'ascending' : 'none')">
-                                <button type="button"
-                                        class="surf-sort surf-sort--numeric"
-                                        :class="{ 'is-active': sort === 'highest' || sort === 'lowest', 'is-desc': sort === 'highest' }"
-                                        @click="sort = sort === 'highest' ? 'lowest' : 'highest'">
+                                aria-sort="{{ in_array(request('sort'), ['highest', 'lowest']) ? (request('sort') === 'highest' ? 'descending' : 'ascending') : 'none' }}">
+                                <button type="submit"
+                                        form="history-filters"
+                                        name="sort"
+                                        value="{{ request('sort') === 'highest' ? 'lowest' : 'highest' }}"
+                                        class="surf-sort surf-sort--numeric {{ in_array(request('sort'), ['highest', 'lowest']) ? 'is-active' : '' }} {{ request('sort') === 'highest' ? 'is-desc' : '' }}">
                                     Score
                                     <svg class="surf-sort-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
                                 </button>
@@ -209,8 +206,7 @@
                             data-status="{{ $adj ? 'adjudicated' : 'in_progress' }}"
                             data-motion="{{ $motionText }}"
                             data-score="{{ $adj ? $adj->total_score : '' }}"
-                            data-created="{{ $debate->created_at->getTimestamp() }}"
-                            x-show="matches($el)">
+                            data-created="{{ $debate->created_at->getTimestamp() }}">
 
                             <td data-label="" class="col-primary">
                                 <a href="{{ $href }}" class="surf-cell-primary surf-cell-clamp" style="{{ $fontStyle }}">{{ $motionText }}</a>
@@ -329,205 +325,59 @@
                 </table>
             </div>
 
-            {{-- Filtered empty state. One state for every reason the
-                 list can come up short, because three of them used to
-                 be separate blocks that had to agree about which
-                 filter was active. --}}
-            <div class="surf-empty" x-show="visibleCount === 0" x-cloak role="status">
+            {{-- Empty state for filtered results (no matches on current page) --}}
+            @if($debates->total() > 0 && $debates->count() === 0)
+            <div class="surf-empty" role="status">
                 <div class="surf-empty-icon" aria-hidden="true">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 </div>
-                <h3 class="surf-empty-title" x-text="emptyTitle()"></h3>
-                <p class="surf-empty-text" x-text="emptyText()"></p>
+                <h3 class="surf-empty-title">No sessions match your filters</h3>
+                <p class="surf-empty-text">Try adjusting your search or status filter, or clear filters to see all sessions.</p>
                 <div class="surf-empty-action">
-                    <button type="button" class="surf-btn surf-btn-secondary" x-show="hasActiveFilters()" @click="resetFilters()">Clear filters</button>
+                    <a href="{{ route('history.index', ['tab' => request('tab', $defaultTab)]) }}" class="surf-btn surf-btn-secondary">Clear filters</a>
                     <a href="{{ route('setup') }}" class="surf-btn surf-btn-primary">New Debate</a>
                 </div>
             </div>
+            @endif
 
-            {{-- The count of what is on screen. A table that lists
-                 records without saying how many leaves the reader
-                 wondering whether the list is complete or cut off. --}}
+            {{-- Table footer with pagination --}}
             <div class="surf-table-foot">
-                <span class="surf-table-foot-meta" aria-live="polite" x-text="summary()"></span>
+                <span class="surf-table-foot-meta" aria-live="polite">
+                    Showing {{ $debates->firstItem() ?? 0 }} to {{ $debates->lastItem() ?? 0 }} of {{ $debates->total() }} sessions
+                </span>
 
-                <button type="button" class="surf-btn surf-btn-outline surf-btn-sm"
-                        x-show="hasActiveFilters()" x-cloak
-                        @click="resetFilters()">
-                    Clear filters
-                </button>
+                {{-- Pagination links --}}
+                @if($debates->hasPages())
+                <div class="surf-pagination" role="navigation" aria-label="Pagination">
+                    {{-- Previous --}}
+                    @if($debates->onFirstPage())
+                        <span class="surf-page-link surf-page-link--disabled" aria-disabled="true">&laquo; Previous</span>
+                    @else
+                        <a href="{{ $debates->previousPageUrl() }}" class="surf-page-link" rel="prev">&laquo; Previous</a>
+                    @endif
+
+                    {{-- Page numbers --}}
+                    @foreach($debates->getUrlRange(1, $debates->lastPage()) as $page => $url)
+                        @if($page === $debates->currentPage())
+                            <span class="surf-page-link surf-page-link--current" aria-current="page">{{ $page }}</span>
+                        @else
+                            <a href="{{ $url }}" class="surf-page-link">{{ $page }}</a>
+                        @endif
+                    @endforeach
+
+                    {{-- Next --}}
+                    @if($debates->onLastPage())
+                        <span class="surf-page-link surf-page-link--disabled" aria-disabled="true">Next &raquo;</span>
+                    @else
+                        <a href="{{ $debates->nextPageUrl() }}" class="surf-page-link" rel="next">Next &raquo;</a>
+                    @endif
+                </div>
+                @endif
             </div>
 
         @endif
     </div>
 
 </div>
-
-<script>
-    /**
-     * The record table's client-side state.
-     *
-     * The rows are rendered by the server — the ledger is the page's
-     * content, and an empty <tbody> would be a blank screen for a
-     * reader without JavaScript. This scope only does what a server
-     * round-trip is too slow for: narrowing the list, sorting it, and
-     * keeping the counts honest.
-     */
-    function historyPage() {
-        return {
-            tab: '{{ $defaultTab }}',
-            search: '',
-            statusFilter: 'all',
-            sort: 'newest',
-
-            visibleCount: {{ $debates->count() }},
-            tabTotal: {{ $defaultTab === 'tournament' ? $tournamentCount : $sparringCount }},
-            tournamentCount: {{ $tournamentCount }},
-            sparringCount: {{ $sparringCount }},
-
-            init() {
-                this.$watch('tab', () => this.refresh());
-                this.$watch('search', () => this.refresh());
-                this.$watch('statusFilter', () => this.refresh());
-                this.$watch('sort', () => this.applySort());
-                this.refresh();
-            },
-
-            /** Every rendered row, in document order. */
-            rows() {
-                return Array.from(document.querySelectorAll('.surf-table--records tbody tr[data-mode]'));
-            },
-
-            /** Whether a row survives the format, status and search filters. */
-            matches(el) {
-                if ((el.dataset.mode || '') !== this.tab) return false;
-                if (this.statusFilter !== 'all' && (el.dataset.status || '') !== this.statusFilter) return false;
-                const q = this.search.trim().toLowerCase();
-                if (!q) return true;
-                return (el.dataset.motion || '').toLowerCase().includes(q);
-            },
-
-            /**
-             * Whether a row survives the status and search filters,
-             * ignoring the format. This is what the segment counts
-             * report: each segment says how many of its own sessions
-             * the current search and status leave behind.
-             */
-            matchesFilter(el) {
-                const q = this.search.trim().toLowerCase();
-                const searchMatch = !q || (el.dataset.motion || '').toLowerCase().includes(q);
-                const statusMatch = this.statusFilter === 'all' || (el.dataset.status || '') === this.statusFilter;
-                return searchMatch && statusMatch;
-            },
-
-            refresh() {
-                requestAnimationFrame(() => {
-                    const rows = this.rows();
-
-                    this.tournamentCount = rows.filter(el => el.dataset.mode === 'tournament' && this.matchesFilter(el)).length;
-                    this.sparringCount   = rows.filter(el => el.dataset.mode === 'sparring' && this.matchesFilter(el)).length;
-                    this.tabTotal        = rows.filter(el => el.dataset.mode === this.tab).length;
-                    this.visibleCount    = rows.filter(el => this.matches(el)).length;
-
-                    this.applySort();
-                });
-            },
-
-            /**
-             * Re-order the rows in place.
-             *
-             * The rows are moved rather than re-rendered so that the
-             * table keeps its server-rendered markup — and its links,
-             * forms and labels — through every sort.
-             */
-            applySort() {
-                const tbody = document.querySelector('.surf-table--records tbody');
-                if (!tbody) return;
-
-                const byDate = (a, b) => Number(a.dataset.created) - Number(b.dataset.created);
-
-                // An unscored session has no number to rank, so it is
-                // always ranked last rather than being read as a zero.
-                const byScore = (a, b) => {
-                    const sa = a.dataset.score === '' ? null : Number(a.dataset.score);
-                    const sb = b.dataset.score === '' ? null : Number(b.dataset.score);
-                    if (sa === null && sb === null) return 0;
-                    if (sa === null) return 1;
-                    if (sb === null) return -1;
-                    return this.sort === 'lowest' ? sa - sb : sb - sa;
-                };
-
-                let comparator;
-                switch (this.sort) {
-                    case 'oldest':  comparator = byDate; break;
-                    case 'highest': comparator = byScore; break;
-                    case 'lowest':  comparator = byScore; break;
-                    default:        comparator = (a, b) => byDate(b, a);
-                }
-
-                this.rows().sort(comparator).forEach(el => tbody.appendChild(el));
-            },
-
-            /** Whether any filter is narrowing the list. */
-            hasActiveFilters() {
-                return this.search.trim() !== '' || this.statusFilter !== 'all';
-            },
-
-            /** Put every filter back to its default. */
-            resetFilters() {
-                this.search = '';
-                this.statusFilter = 'all';
-                this.sort = 'newest';
-            },
-
-            /** The headline of the empty state, which depends on why the list is empty. */
-            emptyTitle() {
-                if (this.hasActiveFilters()) return 'No sessions match these filters';
-                return this.tab === 'tournament' ? 'No tournament sessions yet' : 'No sparring sessions yet';
-            },
-
-            emptyText() {
-                if (this.hasActiveFilters()) {
-                    return 'Nothing matches the current search and status. Clear them to see the rest of your record.';
-                }
-                return this.tab === 'tournament'
-                    ? 'Tournament rounds are judged on Matter, Manner and Method and produce a full report.'
-                    : 'Sparring rounds are informal and free-flowing — good for practising quick argument construction.';
-            },
-
-            /** The count of what is on screen, in words. */
-            summary() {
-                const noun = this.tab === 'tournament' ? 'tournament session' : 'sparring session';
-
-                if (this.visibleCount === this.tabTotal) {
-                    return this.tabTotal + ' ' + (this.tabTotal === 1 ? noun : noun + 's');
-                }
-
-                // The noun agrees with the total, not with the visible
-                // count: "showing 1 of 4 tournament sessions" is one
-                // session out of four, and calling the four a
-                // singular would misstate the record.
-                return 'Showing ' + this.visibleCount + ' of ' + this.tabTotal + ' ' + (this.tabTotal === 1 ? noun : noun + 's');
-            },
-
-            /**
-             * The count in the panel header.
-             *
-             * It reports what is on screen, so it always agrees with
-             * the active tab's badge and with the table below it. A
-             * header saying "6 records" above a table showing four rows
-             * is two numbers for one thing, and the reader is left to
-             * work out which of them is the real one.
-             *
-             * The total is not lost: the footer spells out how many of
-             * the tab's sessions the current filters leave behind.
-             */
-            panelCount() {
-                const n = this.visibleCount;
-                return n + ' ' + (n === 1 ? 'session' : 'sessions');
-            },
-        };
-    }
-</script>
 
 @endsection
