@@ -340,7 +340,7 @@ class DashboardRenderTest extends TestCase
         // of any of them — in an account popover, say — showed the same
         // links twice in the same panel, which read as clutter on a
         // phone where the whole rail is on screen at once.
-        foreach (['Dashboard', 'New Debate', 'History', 'Settings', 'Sign Out'] as $label) {
+        foreach (['Dashboard', 'New Debate', 'History', 'Settings'] as $label) {
             $this->assertSame(
                 1,
                 substr_count($nav, '>'.$label.'<'),
@@ -357,22 +357,21 @@ class DashboardRenderTest extends TestCase
         return preg_match('/<nav class="app-side-nav".*?<\/nav>/s', $html, $m) ? $m[0] : null;
     }
 
-    public function test_the_rail_offers_signing_out_without_a_popover(): void
+    public function test_the_rail_omits_sign_out_and_keeps_it_in_settings(): void
     {
         $user = User::factory()->create();
 
         $html = $this->actingAs($user)->get(route('dashboard'))->getContent();
+        $nav = $this->railNav($html);
 
-        // Signing out is a row in the rail beside the other account
-        // action. It used to hide behind a trigger that opened a
-        // popover holding one button.
-        $this->assertStringContainsString('Sign Out', $html);
-        $this->assertStringContainsString('app-side-link is-danger', $html);
-
-        // And there is no account popover left in the rail to hold
-        // anything else.
+        $this->assertNotNull($nav);
+        $this->assertStringNotContainsString('Sign out', $nav);
+        $this->assertStringNotContainsString('Sign Out', $nav);
         $this->assertStringNotContainsString('app-account-menu', $html);
         $this->assertStringNotContainsString('app-account-trigger', $html);
+
+        $settingsHtml = $this->actingAs($user)->get(route('account.index'))->getContent();
+        $this->assertStringContainsString(route('logout'), $settingsHtml);
     }
 
     public function test_the_rail_shows_the_signed_in_person_and_not_a_repeat_of_them(): void

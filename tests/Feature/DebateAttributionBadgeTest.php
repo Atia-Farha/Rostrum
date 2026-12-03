@@ -179,74 +179,17 @@ class DebateAttributionBadgeTest extends TestCase
         $this->assertStringContainsString(Persona::first()->name, $feed);
     }
 
-    /**
-     * The podium is where the reader looks up to find out what they
-     * are talking to. All three parts of the stack are named there.
-     */
-    public function test_the_podium_names_the_logic_the_transcriber_and_the_voice(): void
-    {
-        [$feed, $podium] = $this->panels(User::factory()->create());
-
-        $this->assertStringContainsString('Logic:', $podium);
-        $this->assertStringContainsString('Groq AI reasoning', $podium);
-
-        $this->assertStringContainsString('Transcribe:', $podium);
-        $this->assertStringContainsString('ElevenLabs Scribe', $podium);
-
-        $this->assertStringContainsString('Voice:', $podium);
-        $this->assertStringContainsString('Gemini TTS (Microsoft Edge TTS fallback)', $podium);
-    }
-
-    /**
-     * One voice, named once.
-     *
-     * The podium used to carry the voice in two places at once — a row
-     * in Match Info and a line in the AI Stack panel — so a reader
-     * looking for the voice found it twice and could not tell whether
-     * the two were the same answer or two different ones.
-     */
-    public function test_the_voice_is_not_repeated_in_the_podium(): void
+    public function test_the_podium_omits_the_ai_stack_panel(): void
     {
         [, $podium] = $this->panels(User::factory()->create());
 
-        $this->assertSame(
-            1,
-            substr_count($podium, 'Gemini TTS (Microsoft Edge TTS fallback)'),
-            'The podium should name the voice once.',
-        );
-
-        // And it should not be in Match Info as well.
-        $this->assertSame(
-            0,
-            substr_count($podium, '<span>Voice</span>'),
-            'Match Info should not repeat the voice already in the AI Stack.',
-        );
+        $this->assertStringNotContainsString('AI Stack', $podium);
+        $this->assertStringNotContainsString('Groq AI reasoning', $podium);
+        $this->assertStringNotContainsString('ElevenLabs Scribe', $podium);
+        $this->assertStringNotContainsString('Gemini TTS (Microsoft Edge TTS fallback)', $podium);
     }
 
-    /**
-     * The stack is described once, not once per part of it.
-     */
-    public function test_the_stack_is_not_described_twice_in_the_podium(): void
-    {
-        [, $podium] = $this->panels(User::factory()->create());
-
-        $this->assertSame(
-            1,
-            substr_count($podium, 'AI Stack'),
-            'The podium should have one AI Stack panel.',
-        );
-
-        $this->assertSame(
-            1,
-            substr_count($podium, 'ElevenLabs Scribe'),
-            'The transcriber should be named once.',
-        );
-    }
-
-    /**
-     * A stable provider is shown for Bangla as well as English.
-     */
-    public function test_a_bangla_debate_names_the_stable_tts_provider(): void
+    public function test_a_bangla_debate_also_omits_the_ai_stack_panel(): void
     {
         $user = User::factory()->create();
         $debate = $this->makeDebateWithTurns($user, 'bn');
@@ -255,10 +198,6 @@ class DebateAttributionBadgeTest extends TestCase
             ->assertOk()
             ->getContent();
 
-        $this->assertStringContainsString(
-            'Gemini TTS (Microsoft Edge TTS fallback)',
-            $html,
-            'A Bangla debate should name its TTS provider.',
-        );
+        $this->assertStringNotContainsString('AI Stack', $html);
     }
 }

@@ -4,49 +4,51 @@ An AI debate training platform powered by **Groq** for reasoning (motion generat
 
 ## Table of Contents
 
-- [Live Demo](#live-demo)
-  - [Demo Account](#demo-account)
-- [What It Does](#what-it-does)
-- [Problem & Impact](#problem--impact)
-  - [What Problem Does the Project Solve?](#what-problem-does-the-project-solve)
-  - [Who Benefits?](#who-benefits)
-  - [What is the Potential Impact?](#what-is-the-potential-impact)
-- [How to Use](#how-to-use)
-- [Features](#features)
-  - [1. Core Debate Engine](#1-core-debate-engine)
-  - [2. AI Opponent & Prompt Architecture — Groq](#2-ai-opponent--prompt-architecture--groq)
-  - [3. Argument Rewrite Assistant](#3-argument-rewrite-assistant)
-  - [4. AI Personas & Difficulty](#4-ai-personas--difficulty)
-  - [5. Adjudication Report](#5-adjudication-report)
-  - [6. One Rubric, Not Two](#6-one-rubric-not-two)
-  - [7. Practice Analytics](#7-practice-analytics)
-  - [8. History & Session Management](#8-history--session-management)
-  - [9. Language Parity (English / Bangla)](#9-language-parity-english--bangla)
-  - [10. Arena Layout & Accessibility](#10-arena-layout--accessibility)
-- [How We Used the APIs & Fallback Chains](#how-we-used-the-apis--fallback-chains)
-  - [Groq API](#groq-api)
-  - [Gemini API (via Google AI Studio)](#gemini-api-via-google-ai-studio)
-  - [ElevenLabs API & Browser Fallback](#elevenlabs-api--browser-fallback)
-  - [Microsoft Edge TTS Fallback](#microsoft-edge-tts-fallback)
-  - [Resilience Guarantees](#resilience-guarantees)
-- [Architecture](#architecture)
-  - [1. System Overview](#1-system-overview)
-  - [2. Per-Turn Data Flow (Tournament Mode)](#2-per-turn-data-flow-tournament-mode)
-  - [3. Service Prompt Modes](#3-service-prompt-modes)
-  - [4. Fallback Chain](#4-fallback-chain)
-  - [5. Database Schema (ER Diagram)](#5-database-schema-er-diagram)
-  - [6. Debate Round State Machine](#6-debate-round-state-machine)
-- [Accounts & Access Control](#accounts--access-control)
-- [Security Model](#security-model)
-- [Tech Stack](#tech-stack)
-- [Requirements](#requirements)
-- [Local Setup](#local-setup)
-- [Deployment](#deployment)
-- [Testing](#testing)
-- [Project Structure](#project-structure)
-- [Known Limitations](#known-limitations)
-- [Author](#author)
-- [Licence](#licence)
+- [Rostrum](#rostrum)
+	- [Table of Contents](#table-of-contents)
+	- [Live Demo](#live-demo)
+		- [Demo Account](#demo-account)
+	- [Presentation Video](#presentation-video)
+	- [What It Does](#what-it-does)
+	- [Problem \& Impact](#problem--impact)
+		- [What Problem Does the Project Solve?](#what-problem-does-the-project-solve)
+		- [Who Benefits?](#who-benefits)
+		- [What is the Potential Impact?](#what-is-the-potential-impact)
+	- [How to Use](#how-to-use)
+	- [Features](#features)
+		- [1. Core Debate Engine](#1-core-debate-engine)
+		- [2. AI Opponent \& Prompt Architecture — Groq](#2-ai-opponent--prompt-architecture--groq)
+		- [3. Argument Rewrite Assistant](#3-argument-rewrite-assistant)
+		- [4. AI Personas \& Difficulty](#4-ai-personas--difficulty)
+		- [5. Adjudication Report](#5-adjudication-report)
+		- [6. One Rubric, Not Two](#6-one-rubric-not-two)
+		- [7. Practice Analytics](#7-practice-analytics)
+		- [8. History \& Session Management](#8-history--session-management)
+		- [9. Language Parity (English / Bangla)](#9-language-parity-english--bangla)
+		- [10. Arena Layout \& Accessibility](#10-arena-layout--accessibility)
+	- [How We Used the APIs \& Fallback Chains](#how-we-used-the-apis--fallback-chains)
+		- [Groq API](#groq-api)
+		- [Gemini API (via Google AI Studio)](#gemini-api-via-google-ai-studio)
+		- [ElevenLabs API \& Browser Fallback](#elevenlabs-api--browser-fallback)
+		- [Microsoft Edge TTS Fallback](#microsoft-edge-tts-fallback)
+		- [Resilience Guarantees](#resilience-guarantees)
+	- [Architecture](#architecture)
+		- [1. System Overview](#1-system-overview)
+		- [2. Per-Turn Data Flow (Tournament Mode)](#2-per-turn-data-flow-tournament-mode)
+		- [3. Service Prompt Modes](#3-service-prompt-modes)
+		- [4. Fallback Chain](#4-fallback-chain)
+		- [5. Database Schema (ER Diagram)](#5-database-schema-er-diagram)
+		- [6. Debate Round State Machine](#6-debate-round-state-machine)
+	- [Accounts \& Access Control](#accounts--access-control)
+	- [Security Model](#security-model)
+	- [Tech Stack](#tech-stack)
+	- [Requirements](#requirements)
+	- [Local Setup](#local-setup)
+	- [Deployment](#deployment)
+	- [Testing](#testing)
+	- [Known Limitations](#known-limitations)
+	- [Author](#author)
+	- [Licence](#licence)
 
 ---
 
@@ -65,6 +67,14 @@ Sign in with the seeded account (`SeedAccountSeeder`) to see the product with a 
 The same panel is on the live sign-in screen under **"Try the demo account"**, with a button that fills both fields for you. That demo debate belongs to the demo account alone — no other account can read it, and every newly registered account opens on an empty history.
 
 > **Note:** The demo is hosted on Render's free tier and may take a while to load on the first request due to cold starts. It also depends on external AI providers, which may be rate-limited or unavailable; run it locally with your own API keys for reliable evaluation.
+
+---
+
+## Presentation Video
+
+[▶ Watch the Presentation Video (2m 25s)](docs/presentation.mp4)
+
+A narrated walkthrough covering the problem, intended users, AI fallback architecture, live bilingual setup, voice arena, mid-debate argument rewriting, 100-point adjudication report, and known limitations.
 
 ---
 
@@ -832,90 +842,6 @@ php artisan test
 | `DebateWorkflowTest` | Debate creation, sparring mode, language rejection, the health check |
 | `RubricTest` | The shared rubric's bands and weights |
 | `DebateRoundEngineTest` | Phase order and the Closing reversal |
-
----
-
-## Project Structure
-
-```
-.
-├── app/
-│   ├── Http/
-│   │   ├── Controllers/
-│   │   │   ├── DebateController.php          # Turn submission, state polling, rewrite, adjudication, feedback, transcript, private audio
-│   │   │   ├── SetupController.php           # Motion generation, debate creation
-│   │   │   ├── HistoryController.php         # Account history, delete
-│   │   │   ├── AuthController.php            # Register, login, logout, lockout, email normalisation
-│   │   │   ├── DashboardController.php       # Overview page: metric strip, score trend, rubric averages, difficulty split, recent debates
-│   │   │   ├── AccountController.php         # Account settings: profile, password, deletion
-│   │   │   └── HomeController.php            # Public landing page
-│   │   └── Middleware/
-│   │       └── SecurityHeaders.php           # X-Frame-Options, nosniff, referrer & permissions policies
-│   ├── Jobs/
-│   │   ├── GenerateAiTurn.php                # Async AI turn generation via GroqReasoningService
-│   │   └── SynthesizeTurnAudio.php           # Async TTS synthesis via GeminiTtsService → EdgeTtsService
-│   ├── Policies/
-│   │   └── DebatePolicy.php                  # Central per-debate ownership rules (view/participate/adjudicate/rewrite/delete)
-│   ├── Support/
-│   │   ├── ReportAnalysis.php                # Report analysis engine: brief, grade ladder, criteria ladders, findings, delivery, phases
-│   │   └── ScoreTrend.php                    # SVG score-trend chart geometry (plot, gridlines, point placement)
-│   ├── Models/
-│   │   ├── Adjudication.php                  # Adjudication report model
-│   │   ├── Debate.php                        # Debate session model & helpers (buildTranscript, aiSide)
-│   │   ├── Motion.php                        # Bilingual debate motion model
-│   │   ├── Persona.php                       # AI Opponent persona model
-│   │   ├── Round.php                         # Phase round container
-│   │   ├── Turn.php                          # Speech turn record (user/AI transcript + audio)
-│   │   ├── TurnRewrite.php                   # Argument rewrite coaching record
-│   │   └── User.php                          # Account owner of debates (initials, debates)
-│   └── Services/
-│       ├── DebateRoundEngine.php             # 3-phase Parliamentary engine & Closing reversal logic
-│       ├── DebateStage.php                   # Who speaks when: each side's brief, the answering-speech rule, phase budgets
-│       ├── GroqReasoningService.php          # Reasoning (3-model fallback): motion, debate turns, rewrites, adjudication
-│       ├── GroqSpeechToTextService.php       # STT via Groq Whisper (2-model fallback)
-│       ├── ElevenLabsSpeechToTextService.php # STT fallback via ElevenLabs Scribe
-│       ├── SpeechToTextService.php           # STT orchestrator: Groq → ElevenLabs → Web Speech
-│       ├── GeminiTtsService.php              # TTS via Gemini
-│       └── EdgeTtsService.php                # TTS fallback via Microsoft Edge TTS
-├── config/
-│   ├── debate.php                            # Phase durations, slot-aware word counts, debate register, stage profiles, side labels, difficulty prompts, shared rubric, seed account
-│   └── services.php                          # Groq, Gemini, ElevenLabs, and Edge TTS configuration & model defaults
-├── database/
-│   ├── migrations/                           # SQLite schema definitions with CASCADE deletes
-│   ├── factories/
-│   │   └── UserFactory.php                   # Account factory for tests
-│   └── seeders/                              # PersonaSeeder, TournamentModeSeeder & SeedAccountSeeder
-├── resources/
-│   └── views/
-│       ├── layouts/
-│       │   └── app.blade.php                 # Main shell with dark glassmorphism layout, nav rail & Alpine toast
-│       ├── components/
-│       │   ├── app-nav.blade.php             # Workspace rail: new debate, navigation groups, sign-out
-│       │   ├── auth-shell.blade.php          # Shared frame for the credential screens
-│       │   ├── auth-password-requirements.blade.php
-│       │   ├── demo-account.blade.php        # Seeded demo credentials helper
-│       │   ├── form-password-field.blade.php
-│       │   ├── form-text-field.blade.php
-│       │   └── rewrite-panel.blade.php       # Mid-debate "Improve argument" card
-│       ├── auth/
-│       │   ├── login.blade.php               # Sign-in screen
-│       │   └── register.blade.php            # Registration screen
-│       ├── errors/
-│       │   ├── 404.blade.php                 # Not found
-│       │   ├── 419.blade.php                 # Session expired
-│       │   ├── 500.blade.php                 # Server error
-│       │   └── 503.blade.php                 # Service unavailable
-│       ├── account.blade.php                 # Account settings page (profile, password, account deletion)
-│       ├── dashboard.blade.php               # Overview page (metric strip, score trend, rubric averages, difficulty split, recent debates)
-│       ├── debate.blade.php                  # Live arena view (panel switcher, mic dock, timer, live rewrite, transcript)
-│       ├── feedback.blade.php                # Adjudication report view (brief, ladders, findings, PDF export)
-│       ├── history.blade.php                 # Session history view with format tabs, motion search, status filtering & sorting
-│       ├── home.blade.php                    # Landing page with hero, features & stats
-│       └── setup.blade.php                   # 6-step debate session setup form
-├── routes/
-│   └── web.php                               # Application route definitions & health check endpoint
-└── README.md
-```
 
 ---
 

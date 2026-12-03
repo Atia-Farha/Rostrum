@@ -1362,27 +1362,6 @@
                     <div class="info-row"><span>Language</span><span style="text-transform:uppercase;">{{ $debate->language }}</span></div>
                 </div>
 
-                {{-- The stack behind the round.
-                     Every speech used to carry the machinery that produced
-                     it — which transcriber heard the reader, which model
-                     reasoned, which voice spoke. Those badges crowded the
-                     conversation and pushed the speakers' names out of
-                     line with the speech itself.
-
-                     The attribution still belongs somewhere; it just does
-                     not belong beside every line of an argument. It
-                     lives here, once, where the reader can look up from
-                     the transcript and see what they are talking to. --}}
-                <div style="margin-top:1rem; padding:0.65rem 0.75rem; background:rgba(99,102,241,0.04); border:1px solid rgba(99,102,241,0.18); border-radius:var(--radius-lg, 4px); font-size:0.68rem; color:#7b91b3; display:flex; flex-direction:column; gap:3px;">
-                    <div style="display:flex; align-items:center; gap:5px; font-weight:700; color:#818cf8; letter-spacing:0.04em; text-transform:uppercase; margin-bottom:2px;">
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-                        AI Stack
-                    </div>
-                    <div>Logic: <strong>Groq AI reasoning</strong></div>
-                    <div>Transcribe: <strong>ElevenLabs Scribe</strong></div>
-                    <div>Voice: <strong>Gemini TTS (Microsoft Edge TTS fallback)</strong></div>
-                </div>
-
             </div>
         </div>
 
