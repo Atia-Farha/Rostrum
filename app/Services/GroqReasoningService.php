@@ -313,7 +313,7 @@ class GroqReasoningService
 
     /**
      * Rewrite a user's argument to be stronger, returning the rewritten text
-     * and 2–3 explanation bullets describing what changed.
+     * and 2-3 explanation bullets describing what changed.
      *
      * @return array{rewritten_text: string, explanation_bullets: string[]}
      */
@@ -329,32 +329,58 @@ class GroqReasoningService
         // you strengthen a rebuttal, and vice versa.
         $stageInstruction = $this->rewriteStageInstruction($debate, $round);
 
-        $prompt = <<<PROMPT
-The following is one speech from a student practicing debate on the motion: "{$motionText}".
+        $systemPrompt = <<<PROMPT
+You are a debate coach rewriting one speech from a student practicing on the motion: "{$motionText}".
 They are arguing the {$debate->user_side} side.
 
 {$stageInstruction}
 
 Rewrite it to be a meaningfully stronger version of the *same* speech — aligned with this specific debate stage, retaining the student's core position while elevating its quality.
 Do not change what side they're arguing, and do not change what the speech is for. A reply stays a reply; an opening stays an opening.
-Write it as it would be spoken at the podium: signposted, in full spoken sentences, with no headings, bullet points or markdown.
+Write it as a natural spoken podium speech (roughly 140-210 words for an opening, 100-160 for a rebuttal or closing): signposted, persuasive, in full spoken sentences, with no headings, bullet points, markdown, or repetitive textbook labels like "The claim is... The mechanism is... The impact is...".
 Respond in {$lang}.
 
-Output ONLY valid JSON matching this schema (no markdown fences, no preamble):
-{"rewritten_text": "string", "explanation_bullets": ["string", "string"]}
-
-explanation_bullets should be 2–3 short phrases naming what changed (e.g. "strengthened opening framework", "sharpened clash weighing").
-
-Original argument:
-{$transcript}
+Return JSON with:
+- "rewritten_text": string
+- "explanation_bullets": array of 2-3 short phrases naming what changed (e.g. "strengthened opening framework", "sharpened clash weighing").
 PROMPT;
 
-        $raw = $this->generateText($prompt);
-        $data = $this->parseJson($raw);
+        $schema = [
+            'type' => 'object',
+            'properties' => [
+                'rewritten_text' => [
+                    'type' => 'string',
+                    'description' => 'The improved speech, written as it would be spoken at the podium.',
+                ],
+                'explanation_bullets' => [
+                    'type' => 'array',
+                    'items' => ['type' => 'string'],
+                    'description' => '2 to 3 short phrases naming what changed in the rewrite.',
+                ],
+            ],
+            'required' => ['rewritten_text', 'explanation_bullets'],
+            'additionalProperties' => false,
+        ];
+
+        $data = $this->generateStructuredJson(
+            systemPrompt: $systemPrompt,
+            userMessage: "Original argument:\n{$transcript}",
+            schema: $schema,
+            schemaName: 'argument_rewrite',
+            temperature: 0.6,
+        );
+
+        $rewrittenText = is_string($data['rewritten_text'] ?? null) ? trim($data['rewritten_text']) : '';
+        if ($rewrittenText === '') {
+            throw new \RuntimeException('Could not generate a valid argument rewrite. Please try again.');
+        }
 
         return [
-            'rewritten_text' => $data['rewritten_text'] ?? $raw,
-            'explanation_bullets' => $data['explanation_bullets'] ?? [],
+            'rewritten_text' => $rewrittenText,
+            'explanation_bullets' => array_values(array_filter(
+                is_array($data['explanation_bullets'] ?? null) ? $data['explanation_bullets'] : [],
+                fn (mixed $bullet): bool => is_string($bullet) && trim($bullet) !== '',
+            )),
         ];
     }
 
@@ -423,7 +449,7 @@ PROMPT;
         // own method.
         $rubricText = $this->rubricPromptText();
 
-        $prompt = <<<PROMPT
+        $systemPrompt = <<<PROMPT
 You are an experienced debate adjudicator scoring the user speaker on the motion: "{$motionText}".
 The user argued the {$debate->user_side} side.
 
@@ -432,7 +458,7 @@ Scoring rubric:
 
 Also identify any logical fallacies used by the user speaker (e.g. strawman, ad hominem, false dichotomy, slippery slope, appeal to emotion), citing the phase.
 
-Give 3–5 concise, actionable feedback bullets. Ground every bullet in the user's ACTUAL words: quote the exact phrase or sentence from the transcript you are commenting on, then explain what to change. A bullet should look like: 'You said "X" — better to Y because Z.'
+Give 3-5 concise, actionable feedback bullets. Ground every bullet in the user's ACTUAL words: quote the exact phrase or sentence from the transcript you are commenting on, then explain what to change. A bullet should look like: 'You said "X" — better to Y because Z.'
 
 Name the phase each bullet refers to, so the reader knows where in the round to look. Write it as a capitalised phase name in the bullet text, for example "In the Opening, ..." or "Your Closing ...".
 
@@ -442,32 +468,118 @@ Give a one-line verdict.
 
 Respond in {$lang}.
 
-Full debate transcript:
-{$fullTranscript}
-
-Output ONLY valid JSON matching this schema (no markdown fences, no preamble):
-{
-  "matter_score": integer,
-  "manner_score": integer,
-  "method_score": integer,
-  "total_score": integer,
-  "fallacies": [{"phase": "string", "type": "string", "explanation": "string"}],
-  "feedback_bullets": ["string"],
-  "verdict": "string"
-}
+Return JSON with:
+- "matter_score": integer
+- "manner_score": integer
+- "method_score": integer
+- "total_score": integer
+- "fallacies": array of {"phase": string, "type": string, "explanation": string}
+- "feedback_bullets": array of strings
+- "verdict": string
 PROMPT;
 
-        $raw = $this->generateText($prompt);
-        $data = $this->parseJson($raw);
+        $schema = [
+            'type' => 'object',
+            'properties' => [
+                'matter_score' => [
+                    'type' => 'integer',
+                    'description' => 'Score for Matter.',
+                ],
+                'manner_score' => [
+                    'type' => 'integer',
+                    'description' => 'Score for Manner.',
+                ],
+                'method_score' => [
+                    'type' => 'integer',
+                    'description' => 'Score for Method.',
+                ],
+                'total_score' => [
+                    'type' => 'integer',
+                    'description' => 'Total score out of 100.',
+                ],
+                'fallacies' => [
+                    'type' => 'array',
+                    'items' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'phase' => ['type' => 'string'],
+                            'type' => ['type' => 'string'],
+                            'explanation' => ['type' => 'string'],
+                        ],
+                        'required' => ['phase', 'type', 'explanation'],
+                        'additionalProperties' => false,
+                    ],
+                ],
+                'feedback_bullets' => [
+                    'type' => 'array',
+                    'items' => ['type' => 'string'],
+                ],
+                'verdict' => [
+                    'type' => 'string',
+                ],
+            ],
+            'required' => [
+                'matter_score',
+                'manner_score',
+                'method_score',
+                'total_score',
+                'fallacies',
+                'feedback_bullets',
+                'verdict',
+            ],
+            'additionalProperties' => false,
+        ];
+
+        $data = $this->generateStructuredJson(
+            systemPrompt: $systemPrompt,
+            userMessage: "Full debate transcript:\n{$fullTranscript}",
+            schema: $schema,
+            schemaName: 'debate_adjudication',
+            temperature: 0.4,
+        );
+
+        $criteria = config('debate.rubric.criteria', []);
+        $matterMax = max(1, (int) ($criteria['matter']['weight'] ?? 40));
+        $mannerMax = max(1, (int) ($criteria['manner']['weight'] ?? 40));
+        $methodMax = max(1, (int) ($criteria['method']['weight'] ?? 20));
+
+        $matter = max(0, min($matterMax, (int) ($data['matter_score'] ?? 0)));
+        $manner = max(0, min($mannerMax, (int) ($data['manner_score'] ?? 0)));
+        $method = max(0, min($methodMax, (int) ($data['method_score'] ?? 0)));
+
+        $fallacies = array_values(array_filter(
+            array_map(function (mixed $item): ?array {
+                if (! is_array($item)) {
+                    return null;
+                }
+
+                $phase = trim((string) ($item['phase'] ?? ''));
+                $type = trim((string) ($item['type'] ?? ''));
+                $explanation = trim((string) ($item['explanation'] ?? ''));
+
+                if ($type === '' || $explanation === '') {
+                    return null;
+                }
+
+                return [
+                    'phase' => $phase,
+                    'type' => $type,
+                    'explanation' => $explanation,
+                ];
+            }, is_array($data['fallacies'] ?? null) ? $data['fallacies'] : []),
+        ));
 
         return [
-            'matter_score' => (int) ($data['matter_score'] ?? 0),
-            'manner_score' => (int) ($data['manner_score'] ?? 0),
-            'method_score' => (int) ($data['method_score'] ?? 0),
-            'total_score' => (int) ($data['total_score'] ?? 0),
-            'fallacies' => $data['fallacies'] ?? [],
-            'feedback_bullets' => $data['feedback_bullets'] ?? [],
-            'verdict' => $data['verdict'] ?? '',
+            'matter_score' => $matter,
+            'manner_score' => $manner,
+            'method_score' => $method,
+            'total_score' => $matter + $manner + $method,
+            'fallacies' => $fallacies,
+            'feedback_bullets' => array_values(array_filter(
+                is_array($data['feedback_bullets'] ?? null) ? $data['feedback_bullets'] : [],
+                fn (mixed $bullet): bool => is_string($bullet) && trim($bullet) !== '',
+            )),
+            'verdict' => is_string($data['verdict'] ?? null) ? trim($data['verdict']) : '',
         ];
     }
 
@@ -555,29 +667,90 @@ PROMPT;
         return $this->generateWithSystem($systemPrompt, $userMessage, 0.85);
     }
 
+    /**
+     * Request structured JSON using native `response_format` (`json_schema`),
+     * falling back to `json_object` mode if the provider rejects the schema
+     * (HTTP 400) so models without strict schema support still return JSON.
+     *
+     * @param  array<string, mixed>  $schema
+     * @return array<string, mixed>
+     */
+    private function generateStructuredJson(
+        string $systemPrompt,
+        string $userMessage,
+        array $schema,
+        string $schemaName,
+        float $temperature = 0.5,
+    ): array {
+        $jsonSchemaFormat = [
+            'type' => 'json_schema',
+            'json_schema' => [
+                'name' => $schemaName,
+                'strict' => true,
+                'schema' => $schema,
+            ],
+        ];
+
+        try {
+            $raw = $this->generateWithSystem(
+                $systemPrompt,
+                $userMessage,
+                $temperature,
+                responseFormat: $jsonSchemaFormat,
+            );
+        } catch (\RuntimeException $exception) {
+            if ($exception->getCode() !== 400) {
+                throw $exception;
+            }
+
+            Log::warning('Groq model rejected json_schema response_format; falling back to json_object', [
+                'schema' => $schemaName,
+            ]);
+
+            $raw = $this->generateWithSystem(
+                $systemPrompt,
+                $userMessage,
+                $temperature,
+                responseFormat: ['type' => 'json_object'],
+            );
+        }
+
+        return $this->parseJson($raw);
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $responseFormat
+     */
     public function generateWithSystem(
         string $systemPrompt,
         string $userMessage,
         float $temperature = 0.85,
         ?callable $onDelta = null,
+        ?array $responseFormat = null,
     ): string {
         $timeout = max(1, (int) config('services.groq.reasoning.timeout', 60));
 
         foreach ($this->models as $position => $model) {
+            $payload = [
+                'model' => $model,
+                'messages' => array_values(array_filter([
+                    $systemPrompt !== '' ? ['role' => 'system', 'content' => $systemPrompt] : null,
+                    ['role' => 'user', 'content' => $userMessage],
+                ])),
+                'temperature' => $temperature,
+                'stream' => $onDelta !== null,
+            ];
+
+            if ($responseFormat !== null) {
+                $payload['response_format'] = $responseFormat;
+            }
+
             try {
                 $response = Http::acceptJson()
                     ->withToken($this->apiKey)
                     ->timeout($timeout)
                     ->withOptions(['stream' => $onDelta !== null])
-                    ->post("{$this->baseUrl}/chat/completions", [
-                        'model' => $model,
-                        'messages' => array_values(array_filter([
-                            $systemPrompt !== '' ? ['role' => 'system', 'content' => $systemPrompt] : null,
-                            ['role' => 'user', 'content' => $userMessage],
-                        ])),
-                        'temperature' => $temperature,
-                        'stream' => $onDelta !== null,
-                    ]);
+                    ->post("{$this->baseUrl}/chat/completions", $payload);
             } catch (ConnectionException $exception) {
                 $this->logFallback($model, $position, 'network failure');
 
@@ -605,7 +778,7 @@ PROMPT;
                     'status' => $response->status(),
                 ]);
 
-                throw new \RuntimeException($this->failureMessage($response));
+                throw new \RuntimeException($this->failureMessage($response), $response->status());
             }
 
             $this->logFallback($model, $position, 'HTTP '.$response->status(), $response);
@@ -722,7 +895,7 @@ PROMPT;
         $cleaned = trim($cleaned ?? $raw);
 
         $decoded = json_decode($cleaned, true);
-        if (json_last_error() !== JSON_ERROR_NONE) {
+        if (json_last_error() !== JSON_ERROR_NONE || ! is_array($decoded)) {
             Log::warning('AI JSON parse failed');
 
             return [];

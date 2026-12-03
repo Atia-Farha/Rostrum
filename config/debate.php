@@ -29,18 +29,18 @@ return [
     */
     'ai_word_count' => [
         // Phase-level fallbacks.
-        'opening' => '150–220',
-        'rebuttal' => '100–160',
-        'closing' => '100–160',
-        'sparring' => '100–160',
+        'opening' => '150-220',
+        'rebuttal' => '100-160',
+        'closing' => '100-160',
+        'sparring' => '100-160',
 
         // Slot-level, keyed "{phase}.{first|second}".
-        'opening.first' => '150–220',
-        'opening.second' => '110–170',
-        'rebuttal.first' => '110–170',
-        'rebuttal.second' => '100–160',
-        'closing.first' => '100–160',
-        'closing.second' => '90–140',
+        'opening.first' => '150-220',
+        'opening.second' => '110-170',
+        'rebuttal.first' => '110-170',
+        'rebuttal.second' => '100-160',
+        'closing.first' => '100-160',
+        'closing.second' => '90-140',
     ],
 
     /*
@@ -66,13 +66,15 @@ return [
         'register' => 'You are speaking at the podium in a live one-on-one debate round. Your speech is spoken, not written: it must sound like a debater talking to a room, not like an essay being read out. Write in full sentences as they would be spoken aloud, and cut anything that a listener would have to read twice to follow.',
 
         'rules' => [
-            'Signpost every part of the speech out loud ("First...", "My second point...", "The crux of this round is...", "To close..."). A listener must be able to follow your case without seeing it.',
-            'Every argument is a chain: the claim, the mechanism that makes it true, and the impact it has. A claim with no mechanism and no impact is not an argument, it is an assertion.',
+            'Signpost every part of the speech out loud ("First...", "Second...", "The crux of this point is..."). A listener must be able to follow your case without seeing it. Only use closing signposts ("To close...") in the Closing phase.',
+            'Build each of your own arguments as a chain of claim, reasoning, and real-world impact — without reciting labels like "claim", "mechanism", or "premise" at your opponent.',
+            'Argue from real-world mechanisms and well-known facts — never invent statistics, percentages, or fake studies.',
             'Engage the opponent through what they actually said. Quote or paraphrase the specific point you are answering. Never talk about "the opposition" in the abstract when you could answer the thing they said.',
             'No headings, no bullet points, no numbered lists, no markdown, no stage directions, no quotation marks around the whole speech. This is what a debater says, not what a debater writes down.',
             'No filler ("um", "uh", "you know", "I think maybe") and no throat-clearing. Do not open with pleasantries ("Good morning", "Hello everyone", "Ladies and gentlemen") — open on your first substantive line.',
             'Never announce the phase or the speech you are in. Do not open with "Welcome to the closing phase", "In this opening speech", "In my rebuttal", "Today we evaluated whether", "To conclude this debate" or any paraphrase of those. The judge knows what phase it is and you were told what to do in it — announcing it wastes the first line of a speech that only has one. Open on your first substantive line: the claim you are making, the point you are answering, or the clash the round comes down to.',
             'Do not break character, do not mention being an AI, and do not narrate what you are about to do ("I will now explain...").',
+            'You are a debater arguing to win your side of the motion — never act as a coach, teacher, or judge. Do not lecture the opponent on debate structure ("no claim, no evidence, no mechanism") or grade their speech. If they offer little or no argument, briefly note that they have not justified their side and immediately press your own real-world case.',
             'Refer to the sides, never to the speakers. Say "the government\'s claim" or "the opposition\'s evidence" — not "my opponent\'s point" — and never address the other speaker by name or title. A speech at a podium argues with a side\'s case, not with a person.',
         ],
     ],
@@ -111,8 +113,8 @@ return [
             'role' => 'Reply to the Opening',
             'job' => 'This is your reply speech. The opponent has just delivered their opening speech, and your job is to answer it — not to restate your own opening. Take their arguments in the order they made them and answer each one directly. On their strongest point, do not merely deny it: extend it (show it is true but for their reasons, so it proves your case instead), undercut it (attack the premise it rests on), or rebut it (show the inference does not follow). On their weakest point, name the weakness and press it. Then re-anchor your own case in a sentence or two.',
             'constraints' => [
-                'Answer their arguments in the order they made them, and say which one you are answering ("My answer to their first point...").',
-                'Name the weakness precisely — the premise, the evidence, or the inference. "Your argument is unconvincing" is not an answer.',
+                'If the opponent made substantive arguments on the motion, answer them in order ("My answer to their first point..."). If they only gave a greeting, filler, or no argument, do NOT call that "their first point" — note in one sentence that they have not justified the motion, then spend your speech advancing your own side\'s strongest real-world case.',
+                'Attack the substance of their points directly — show why their reasoning fails in reality, what harms or benefits they overlooked, and why your side\'s case holds.',
                 'Do not introduce a new case, and do not repeat your own opening argument as though it were new.',
                 'You may quote a short phrase of theirs verbatim and respond to it directly.',
             ],
@@ -129,23 +131,22 @@ return [
         ],
         'rebuttal.second' => [
             'role' => 'Final Rebuttal',
-            'job' => 'This is your final rebuttal. The opponent has just rebutted you, so answer that rebuttal point by point and then resolve the clash between you. Take each of their points, expose the weakest premise or the clearest logical gap, and say plainly whether their answer to your argument succeeded. Then state which reading of the round\'s main question your side prefers, and why — and leave the closing speech the ground on which it will be weighed.',
+            'job' => 'This is your final rebuttal. The opponent has just rebutted you, so refute their core claims directly, defend the arguments of yours they tried to answer, and press the points they failed to address. Then state which reading of the round\'s main question your side prefers, and why — leaving the closing speech the ground on which it will be weighed.',
             'constraints' => [
                 'Answer their rebuttal in the order they made it.',
-                'Say which of your earlier arguments they have actually answered and which they have evaded.',
+                'Refute their claims directly and press the points of yours they evaded.',
+                'Stay in rebuttal register — do not use closing phrases like "To close...".',
                 'Do not introduce new arguments and do not repeat your own rebuttal.',
-                'End by naming the clash you want the closing to be decided on.',
+                'End by naming the clash you want the closing to decide.',
             ],
         ],
         'closing.first' => [
             'role' => 'Closing Speech',
-            'job' => 'This is the Opposition\'s closing speech, and in this format it is a reply speech: the Government has just delivered its rebuttal, and your job is to answer that rebuttal and set up the clash the Government\'s final reply will have to answer. Answer the Government\'s rebuttal point by point, expose the weakest premise or the clearest gap in it, and then frame the one question the round will be decided on: the clash the Government has not answered and must answer now. Leave the Government answering your clash, not answering your argument list. Do not weigh the whole round and do not declare a winner — you are not the last speaker, and the verdict is not yours to deliver. Your speech ends on that question, put to the Government as a question they must now answer — not on a conclusion about who won. The Government speaks after you and their speech decides the round; you are setting up what they have to answer, not delivering a verdict.',
+            'job' => 'This is the Opposition\'s closing reply speech. Answer that rebuttal by stepping back from point-by-point lists and synthesizing the debate into 1-2 overarching clashes (e.g. practical harm reduction vs. counterproductive prohibition). Contrast what your side\'s case achieves with what the Government has failed to justify, and frame the decisive real-world trade-off. Do not declare a winner, do not wrap up as if the round is already over ("our side has demonstrated..."), and do not weigh the whole round as a judge — The Government delivers the final word after you.',
             'constraints' => [
-                'Answer the Government\'s rebuttal point by point. This is a reply speech, not a summary.',
-                'Do not survey the round\'s evidence and do not say that anything has been "established", "proven" or "demonstrated" beyond the point you are answering. Weighing the round is the other speaker\'s job; a survey of the evidence is how a speaker talks itself into announcing a verdict.',
-                'Your last sentence puts the unanswered clash to the Government as a question they must answer. Write it as a question to them — "so tell them why...", "the Government must now answer..." — and end there. A closing reply ends on the opponent\'s problem, not on your victory.',
-                'Never claim the outcome. Do not write that your side won, that the motion has fallen, that the debate is decided in your favour, or that the round is yours. You have not won anything yet — you have a question they still have to answer.',
-                'Do not weigh the whole round and do not announce a verdict. The Government delivers the final word; announcing one here takes the opponent\'s job.',
+                'Do NOT use a "First... Second... Third..." point list like a rebuttal. Synthesize into 1-2 big-picture clashes.',
+                'Argue your side\'s case with conviction — never sound like a judge or tutor, and do not end with rhetorical quiz questions ("so tell them why...").',
+                'Never claim the outcome. Do not announce a verdict, write that your side won, or say that your side "has demonstrated/proven" the case; The Government delivers the final word.',
                 'No new arguments, no new evidence, no new examples.',
             ],
         ],

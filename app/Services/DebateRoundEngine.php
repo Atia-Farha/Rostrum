@@ -150,6 +150,34 @@ class DebateRoundEngine
     }
 
     /**
+     * Advance to the next phase only if the given round is complete and is
+     * still the latest round in the debate (idempotent across sync/async).
+     * Returns the next active Round, or null if all phases are complete.
+     */
+    public function advancePhaseIfComplete(Debate $debate, Round $round): ?Round
+    {
+        if ($this->isSparringDebate($debate)) {
+            return null;
+        }
+
+        if (! $this->isRoundComplete($round->refresh(), $debate)) {
+            return null;
+        }
+
+        $latestRound = $debate->rounds()->reorder('phase_order', 'desc')->first();
+        if (! $latestRound) {
+            return null;
+        }
+
+        // Already advanced past $round (e.g. GenerateAiTurn ran synchronously).
+        if ($latestRound->id !== $round->id) {
+            return $latestRound;
+        }
+
+        return $this->advancePhase($debate);
+    }
+
+    /**
      * Check whether all three Tournament Mode phases are complete.
      */
     public function isDebateComplete(Debate $debate): bool
@@ -217,7 +245,7 @@ class DebateRoundEngine
             'currentRound' => $currentRound,
             'nextSpeaker' => $nextSpeaker,
             'isComplete' => $isComplete,
-            'currentPhase' => $debate->mode === 'sparring' ? 'sparring' : ($currentRound?->phase ?? 'opening'),
+            'currentPhase' => $this->isSparringDebate($debate) ? 'sparring' : ($currentRound?->phase ?? 'opening'),
             'phaseDuration' => $currentRound
                 ? ($phaseDurations[$currentRound->phase] ?? 120)
                 : 0,

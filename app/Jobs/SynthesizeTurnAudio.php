@@ -32,7 +32,7 @@ final class SynthesizeTurnAudio implements ShouldQueue
 
     public int $backoff = 15;
 
-    public int $timeout = 60;
+    public int $timeout = 120;
 
     public function __construct(
         private readonly Debate $debate,

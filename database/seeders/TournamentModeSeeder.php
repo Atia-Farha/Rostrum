@@ -104,7 +104,7 @@ class TournamentModeSeeder extends Seeder
         $userOpeningTurn = Turn::create([
             'round_id' => $opening->id,
             'speaker' => 'user',
-            'transcript' => 'The Government firmly supports this motion. Unrestricted access to social media is harming the mental health of adolescents at scale. Studies from the UK Mental Health Foundation show a 52% rise in anxiety among 13–15 year-olds directly correlated with heavy social media use. We propose a verified age-gate at sign-up — technically feasible and already mandated in countries like France. The state has a duty of care to protect minors from documented harm. We urge this House to support.',
+            'transcript' => 'The Government firmly supports this motion. Unrestricted access to social media is harming the mental health of adolescents at scale. Studies from the UK Mental Health Foundation show a 52% rise in anxiety among 13-15 year-olds directly correlated with heavy social media use. We propose a verified age-gate at sign-up — technically feasible and already mandated in countries like France. The state has a duty of care to protect minors from documented harm. We urge this House to support.',
             'audio_path' => null,
         ]);
 
@@ -119,7 +119,7 @@ class TournamentModeSeeder extends Seeder
         TurnRewrite::create([
             'turn_id' => $userOpeningTurn->id,
             'original_text' => $userOpeningTurn->transcript,
-            'rewritten_text' => 'The Government stands in firm support of this motion. Adolescent mental health is in crisis: the UK Mental Health Foundation documents a 52% surge in clinical anxiety among 13–15 year-olds, with heavy social media use as the strongest independent predictor even after controlling for income and family instability. This is not coincidence — it is mechanism: algorithmic content loops, social comparison, and cyberbullying are engineered features, not side effects. Our proposal is targeted and proportionate — a verified age-gate identical to those already enforced by France and Norway. Governments have always regulated spaces where children gather; the digital commons is no different. The question is not whether to protect minors, but whether we have the political will to do so.',
+            'rewritten_text' => 'The Government stands in firm support of this motion. Adolescent mental health is in crisis: the UK Mental Health Foundation documents a 52% surge in clinical anxiety among 13-15 year-olds, with heavy social media use as the strongest independent predictor even after controlling for income and family instability. This is not coincidence — it is mechanism: algorithmic content loops, social comparison, and cyberbullying are engineered features, not side effects. Our proposal is targeted and proportionate — a verified age-gate identical to those already enforced by France and Norway. Governments have always regulated spaces where children gather; the digital commons is no different. The question is not whether to protect minors, but whether we have the political will to do so.',
             'explanation_bullets' => [
                 'Added specificity: stated "strongest independent predictor even after controlling for income and family instability" to pre-empt the causation objection.',
                 'Named the three harm mechanisms (algorithmic loops, social comparison, cyberbullying) to make the argument more concrete and harder to dismiss.',

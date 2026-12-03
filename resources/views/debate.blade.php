@@ -1982,20 +1982,6 @@
                     const bubble = row.querySelector('.ai-speech');
                     const actionsEl = row.querySelector('.turn-actions');
 
-                    // Listen button — created only after the initial speech has played once
-                    const createListenBtn = () => {
-                        if (actionsEl.querySelector('.audio-btn')) return;
-                        const btn = document.createElement('button');
-                        btn.type = 'button';
-                        btn.className = 'btn btn-secondary btn-sm audio-btn';
-                        btn.style.cssText = 'padding:0.25rem 0.6rem; font-size:0.7rem; gap:4px; display:inline-flex; align-items:center; animation:fadeUp 0.2s ease;';
-                        btn.innerHTML = `<svg class="play-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                        <svg class="stop-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></svg>
-                        <span class="btn-text">Listen</span>`;
-                        btn.addEventListener('click', () => toggleAudio(`audio-${aid}`, btn));
-                        actionsEl.appendChild(btn);
-                    };
-
                     // The speech is shown in full, straight away. The audio
                     // then plays alongside the text the reader already has.
                     this.renderSpeech(bubble, data.ai_text);
@@ -2012,57 +1998,10 @@
                     };
 
                     if (audioEl) {
-                        let started = false;
-                        const startPlayback = () => {
-                            if (started) return;
-                            started = true;
-
-                            // Pause any other audio currently playing
-                            document.querySelectorAll('audio').forEach(a => {
-                                if (a !== audioEl && !a.paused) {
-                                    a.pause();
-                                    a.currentTime = 0;
-                                    const obtn = a.nextElementSibling;
-                                    if (obtn && obtn.classList.contains('audio-btn')) {
-                                        const opi = obtn.querySelector('.play-icon');
-                                        const osi = obtn.querySelector('.stop-icon');
-                                        const otx = obtn.querySelector('.btn-text');
-                                        if (opi) opi.style.display = 'inline-block';
-                                        if (osi) osi.style.display = 'none';
-                                        if (otx) otx.textContent = 'Listen';
-                                    }
-                                }
-                            });
-
-                            // The turn ends when the speech ends.
-                            audioEl.onended = () => {
-                                createListenBtn();
-                                finishTurn();
-                            };
-
-                            audioEl.play()
-                                .catch(() => {
-                                    // Autoplay blocked (no prior user gesture).
-                                    // The reader can still play it manually
-                                    // from the Listen button — but the turn
-                                    // cannot wait on audio that will never
-                                    // start, so the microphone is released.
-                                    createListenBtn();
-                                    finishTurn();
-                                });
-                        };
-
-                        // Multiple readiness strategies + instant error fallback + timeout
-                        if (audioEl.readyState >= 1) {
-                            startPlayback();
-                        } else {
-                            audioEl.addEventListener('loadedmetadata', startPlayback, { once: true });
-                            audioEl.addEventListener('canplay', startPlayback, { once: true });
-                            audioEl.addEventListener('error', startPlayback, { once: true });
-                        }
-                        setTimeout(() => { if (!started) startPlayback(); }, 1500);
+                        this.playTurnAudio(audioEl, aid, actionsEl, finishTurn);
                     } else {
-                        // No audio to wait for — the speech is the whole turn.
+                        // No audio yet — release the turn so text is usable immediately;
+                        // pollForAudioProvider will attach & play audio when SynthesizeTurnAudio finishes.
                         finishTurn();
                     }
 
@@ -2071,6 +2010,92 @@
                     // Phase divider if new phase
                     if (data.round_complete && !data.debate_complete && data.new_phase) {
                         this.showPhaseDivider(data.new_phase);
+                    }
+
+                    return aid;
+                },
+
+                createListenButton(aid, actionsEl) {
+                    if (!actionsEl || actionsEl.querySelector('.audio-btn')) return;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'btn btn-secondary btn-sm audio-btn';
+                    btn.style.cssText = 'padding:0.25rem 0.6rem; font-size:0.7rem; gap:4px; display:inline-flex; align-items:center; animation:fadeUp 0.2s ease;';
+                    btn.innerHTML = `<svg class="play-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                        <svg class="stop-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></svg>
+                        <span class="btn-text">Listen</span>`;
+                    btn.addEventListener('click', () => toggleAudio(`audio-${aid}`, btn));
+                    actionsEl.appendChild(btn);
+                },
+
+                playTurnAudio(audioEl, aid, actionsEl, onDone = null) {
+                    let started = false;
+                    const startPlayback = () => {
+                        if (started) return;
+                        started = true;
+
+                        // Pause any other audio currently playing
+                        document.querySelectorAll('audio').forEach(a => {
+                            if (a !== audioEl && !a.paused) {
+                                a.pause();
+                                a.currentTime = 0;
+                                const obtn = a.nextElementSibling;
+                                if (obtn && obtn.classList.contains('audio-btn')) {
+                                    const opi = obtn.querySelector('.play-icon');
+                                    const osi = obtn.querySelector('.stop-icon');
+                                    const otx = obtn.querySelector('.btn-text');
+                                    if (opi) opi.style.display = 'inline-block';
+                                    if (osi) osi.style.display = 'none';
+                                    if (otx) otx.textContent = 'Listen';
+                                }
+                            }
+                        });
+
+                        // The turn ends when the speech ends.
+                        audioEl.onended = () => {
+                            this.createListenButton(aid, actionsEl);
+                            if (typeof onDone === 'function') onDone();
+                        };
+
+                        audioEl.play()
+                            .catch(() => {
+                                // Autoplay blocked (no prior user gesture).
+                                // The reader can still play it manually
+                                // from the Listen button — but the turn
+                                // cannot wait on audio that will never
+                                // start, so the microphone is released.
+                                this.createListenButton(aid, actionsEl);
+                                if (typeof onDone === 'function') onDone();
+                            });
+                    };
+
+                    // Multiple readiness strategies + instant error fallback + timeout
+                    if (audioEl.readyState >= 1) {
+                        startPlayback();
+                    } else {
+                        audioEl.addEventListener('loadedmetadata', startPlayback, { once: true });
+                        audioEl.addEventListener('canplay', startPlayback, { once: true });
+                        audioEl.addEventListener('error', startPlayback, { once: true });
+                    }
+                    setTimeout(() => { if (!started) startPlayback(); }, 1500);
+                },
+
+                attachAiAudio(aid, audioUrl, autoPlay = true) {
+                    if (!aid || !audioUrl) return;
+                    const row = document.querySelector(`[data-turn-id="${aid}"]`);
+                    const actionsEl = row?.querySelector('.turn-actions');
+                    if (!actionsEl || document.getElementById(`audio-${aid}`)) return;
+
+                    const audioEl = document.createElement('audio');
+                    audioEl.id = `audio-${aid}`;
+                    audioEl.src = audioUrl;
+                    audioEl.preload = 'auto';
+                    actionsEl.appendChild(audioEl);
+
+                    if (autoPlay) {
+                        this.playTurnAudio(audioEl, aid, actionsEl);
+                    } else {
+                        this.createListenButton(aid, actionsEl);
                     }
                 },
 
@@ -2164,10 +2189,10 @@
                     // is correct before any state change happens.
                     window.debateArena?.syncPodium(this.state, this.timeLeft);
 
-                    if (cfg.nextSpeaker !== 'user') {
+                    if (cfg.nextSpeaker === 'ai') {
                         // AI goes first — trigger automatically
                         this.triggerAiFirst();
-                    } else {
+                    } else if (cfg.nextSpeaker === 'user') {
                         // Your move from the start.
                         window.debateArena?.setPendingPane('podium');
                     }
@@ -2616,6 +2641,7 @@
                             });
                         } else {
                             const message = data.ai_error
+                                || data.error
                                 || data.message
                                 || (data.errors ? Object.values(data.errors).flat()[0] : null)
                                 || 'Could not load opponent response.';
@@ -2652,9 +2678,26 @@
                     await new Promise(r => setTimeout(r, INTERVAL_MS));
 
                     try {
-                        const res  = await fetch(cfg.stateUrl, {
+                        const params = new URLSearchParams();
+                        if (submitData.round_id) params.set('round_id', submitData.round_id);
+                        if (submitData.user_turn_id) params.set('after_turn_id', submitData.user_turn_id);
+                        const qs = params.toString();
+                        const stateUrl = qs ? `${cfg.stateUrl}?${qs}` : cfg.stateUrl;
+                        const res  = await fetch(stateUrl, {
                             headers: { 'Accept': 'application/json' }
                         });
+                        if (!res.ok) {
+                            if (res.status >= 400 && res.status < 500) {
+                                window.debateArena?.showAiError(
+                                    'Could not check opponent response. Please reload or retry.',
+                                    () => this.retryAiGeneration()
+                                );
+                                this.state = 'idle';
+                                return;
+                            }
+                            this.pollForAiTurn(submitData, attempt + 1);
+                            return;
+                        }
                         const poll = await res.json();
 
                         if (!poll.ai_ready) {
@@ -2667,35 +2710,35 @@
                             return;
                         }
 
+                        const roundComplete = poll.round_complete ?? submitData.round_complete;
+                        const debateComplete = poll.debate_complete ?? submitData.debate_complete;
+                        const newPhase = poll.new_phase ?? submitData.new_phase;
+                        const nextSpeaker = poll.next_speaker ?? submitData.next_speaker;
+
                         const aiData = {
                             ...submitData,
+                            round_complete: roundComplete,
+                            debate_complete: debateComplete,
+                            new_phase: newPhase,
+                            next_speaker: nextSpeaker,
                             ai_text:      poll.ai_turn.transcript,
                             ai_audio_url: poll.ai_turn.audio_url,
                             ai_audio_error: poll.ai_turn.audio_error,
                             ai_move_type: poll.ai_turn.ai_move_type,
                         };
 
-                        if (poll.ai_turn.reasoning_provider && poll.ai_turn.reasoning_provider !== '{{ config('services.groq.reasoning.models.0') }}') {
-                            window.showToast('Using the backup reasoning model.', 'info');
-                        }
-                        if (poll.ai_turn.audio_provider === 'edge_tts') {
-                            window.showToast('Using the backup voice service.', 'info');
-                        } else if (!poll.ai_turn.audio_provider && !poll.ai_turn.audio_error) {
-                            this.pollForAudioProvider();
-                        }
-
-                        window.debateArena?.appendAiTurn(aiData, () => {
-                            if (submitData.debate_complete) {
+                        const aid = window.debateArena?.appendAiTurn(aiData, () => {
+                            if (debateComplete) {
                                 setTimeout(() => location.reload(), 1500);
-                            } else if (submitData.round_complete && submitData.new_phase) {
-                                if (submitData.next_speaker === 'user') {
-                                    this.advancePhase(submitData.new_phase);
+                            } else if (roundComplete && newPhase) {
+                                if (nextSpeaker === 'user') {
+                                    this.advancePhase(newPhase);
                                     this.state = 'idle';
                                     this.timeLeft = this.durationFor(cfg.currentPhase);
                                 } else {
-                                    this.advancePhase(submitData.new_phase);
+                                    this.advancePhase(newPhase);
                                     this.state = 'ai_thinking';
-                                    this.aiThinkingMsg = `${cfg.personaName} is preparing their ${submitData.new_phase} speech…`;
+                                    this.aiThinkingMsg = `${cfg.personaName} is preparing their ${newPhase} speech…`;
                                     window.debateArena?.showAiThinking(this.aiThinkingMsg);
                                     this.triggerAiFirst();
                                 }
@@ -2704,28 +2747,51 @@
                                 this.timeLeft = this.durationFor(cfg.currentPhase);
                             }
                         });
+
+                        if (poll.ai_turn.reasoning_provider && poll.ai_turn.reasoning_provider !== '{{ config('services.groq.reasoning.models.0') }}') {
+                            window.showToast('Using the backup reasoning model.', 'info');
+                        }
+                        if (poll.ai_turn.audio_provider === 'edge_tts') {
+                            window.showToast('Using the backup voice service.', 'info');
+                        } else if ((!poll.ai_turn.audio_provider && !poll.ai_turn.audio_error) || (!poll.ai_turn.audio_url && !poll.ai_turn.audio_error)) {
+                            this.pollForAudioProvider(submitData.round_id, aid, submitData.user_turn_id);
+                        }
                     } catch (err) {
+                        console.error('pollForAiTurn error:', err);
                         this.pollForAiTurn(submitData, attempt + 1);
                     }
                 },
 
-                async pollForAudioProvider(attempt = 0) {
+                async pollForAudioProvider(roundId = null, aid = null, afterTurnId = null, attempt = 0) {
                     if (attempt >= 30) return;
 
                     await new Promise(r => setTimeout(r, 2000));
 
                     try {
-                        const res = await fetch(cfg.stateUrl, { headers: { 'Accept': 'application/json' } });
+                        const params = new URLSearchParams();
+                        if (roundId) params.set('round_id', roundId);
+                        if (afterTurnId) params.set('after_turn_id', afterTurnId);
+                        const qs = params.toString();
+                        const stateUrl = qs ? `${cfg.stateUrl}?${qs}` : cfg.stateUrl;
+                        const res = await fetch(stateUrl, { headers: { 'Accept': 'application/json' } });
                         const poll = await res.json();
 
                         if (poll.ai_turn?.audio_provider === 'edge_tts') {
                             window.showToast('Using the backup voice service.', 'info');
+                        }
+
+                        if (poll.ai_turn?.audio_url) {
+                            window.debateArena?.attachAiAudio(aid, poll.ai_turn.audio_url, this.state !== 'recording');
                             return;
                         }
 
-                        if (!poll.ai_turn?.audio_provider) this.pollForAudioProvider(attempt + 1);
+                        if (poll.ai_turn?.audio_error) {
+                            return;
+                        }
+
+                        this.pollForAudioProvider(roundId, aid, afterTurnId, attempt + 1);
                     } catch (err) {
-                        this.pollForAudioProvider(attempt + 1);
+                        this.pollForAudioProvider(roundId, aid, afterTurnId, attempt + 1);
                     }
                 },
             };

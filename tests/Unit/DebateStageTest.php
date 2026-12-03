@@ -451,8 +451,8 @@ class DebateStageTest extends TestCase
         $second = $this->stage()->brief($debate, $round, 'user', 'opposition');
 
         $this->assertNotSame($first['word_count'], $second['word_count']);
-        $this->assertSame('150–220', $first['word_count']);
-        $this->assertSame('110–170', $second['word_count']);
+        $this->assertSame('150-220', $first['word_count']);
+        $this->assertSame('110-170', $second['word_count']);
     }
 
     public function test_the_sparring_profile_is_used_for_a_sparring_round(): void
@@ -470,7 +470,7 @@ class DebateStageTest extends TestCase
 
         $this->assertSame('sparring', $brief['slot_key']);
         $this->assertSame('Sparring Exchange', $brief['role']);
-        $this->assertSame('100–160', $brief['word_count']);
+        $this->assertSame('100-160', $brief['word_count']);
     }
 
     public function test_the_brief_names_the_team_each_side_speaks_for(): void

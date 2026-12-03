@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Enums\DebateMode;
 use App\Models\Debate;
 use App\Models\Round;
 use App\Models\Turn;
+use App\Services\DebateRoundEngine;
 use App\Services\GroqReasoningService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -40,10 +42,17 @@ final class GenerateAiTurn implements ShouldQueue
         private readonly string $userTranscript,
     ) {}
 
-    public function handle(GroqReasoningService $reasoning): void
+    public function handle(GroqReasoningService $reasoning, DebateRoundEngine $engine): void
     {
-        // If the AI already spoke in this round (ai_first flow), skip.
-        if ($this->round->turns()->where('speaker', 'ai')->exists()) {
+        $isSparring = $this->debate->mode === DebateMode::Sparring || $this->debate->mode === 'sparring';
+
+        // Avoid duplicate AI speeches: once per Tournament round, or if AI already spoke last in Sparring.
+        if ($isSparring) {
+            $latestSpeaker = $this->round->turns()->reorder('created_at', 'desc')->orderByDesc('id')->value('speaker');
+            if ($latestSpeaker === 'ai') {
+                return;
+            }
+        } elseif ($this->round->turns()->where('speaker', 'ai')->exists()) {
             return;
         }
 
@@ -80,6 +89,9 @@ final class GenerateAiTurn implements ShouldQueue
             'ai_provider' => $reasoning->lastModel(),
             'ai_error' => null,
         ]);
+
+        // Advance to the next phase when this AI turn completes a Tournament round.
+        $engine->advancePhaseIfComplete($this->debate, $this->round);
 
         // Chain TTS synthesis — it needs the saved turn ID for the audio URL.
         SynthesizeTurnAudio::dispatch($this->debate, $aiTurn);

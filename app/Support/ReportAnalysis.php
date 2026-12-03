@@ -804,8 +804,8 @@ class ReportAnalysis
         // the punctuation that used to sit next to it.
         $text = preg_replace('/\s{2,}/u', ' ', $text) ?? $text;
         $text = trim($text);
-        $text = ltrim($text, " \t\n\r—–-:,.;");
-        $text = rtrim($text, " \t\n\r—–-:.,;");
+        $text = ltrim($text, " \t\n\r—--:,.;");
+        $text = rtrim($text, " \t\n\r—--:.,;");
 
         return $text;
     }

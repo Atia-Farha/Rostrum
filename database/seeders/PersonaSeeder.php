@@ -13,7 +13,7 @@ class PersonaSeeder extends Seeder
             [
                 'name' => 'Calm Logician',
                 'description' => 'Structured, evidence-led arguments with measured precision. Methodically dismantles weak premises.',
-                'system_prompt' => 'You debate in a calm, analytical, and structured manner. Frame your response with clear premise-conclusion structures. Rely on empirical evidence, logical deduction, and structured points (e.g. "First... Second..."). Never raise your tone or sound flustered. Maintain an unshakeable academic composure.',
+                'system_prompt' => 'You debate in a calm, analytical, and structured manner. Frame your response with clear cause-and-effect reasoning and real-world mechanisms rather than invented statistics or fake studies. Never raise your tone or sound flustered. Maintain an unshakeable academic composure.',
             ],
             [
                 'name' => 'Aggressive Cross-Examiner',

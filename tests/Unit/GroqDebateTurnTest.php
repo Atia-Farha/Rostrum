@@ -334,6 +334,22 @@ class GroqDebateTurnTest extends TestCase
         // and argues against the Government team.
         $this->assertStringContainsString('the Opposition team', $prompt);
         $this->assertStringContainsString('the Government team', $prompt);
+        $this->assertStringContainsString('call your own side "our side" and the other side "the Government team"', $prompt);
+    }
+
+    public function test_when_ai_is_government_it_calls_the_other_side_the_opposition_team(): void
+    {
+        $this->fakeGroq();
+
+        $debate = $this->makeDebate('opposition');
+        $round = $this->makeRound($debate, 'opening', 1);
+
+        resolve(GroqReasoningService::class)->generateDebateTurn($debate, $round, '');
+
+        $prompt = $this->sentPrompt();
+
+        $this->assertStringContainsString('YOU ARE: the Government team', $prompt);
+        $this->assertStringContainsString('call your own side "our side" and the other side "the Opposition team"', $prompt);
     }
 
     /**

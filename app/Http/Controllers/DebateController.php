@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\DebateMode;
 use App\Enums\DebateStatus;
 use App\Jobs\GenerateAiTurn;
 use App\Models\Adjudication;
@@ -64,7 +65,7 @@ class DebateController extends Controller
      *
      * Receives audio blob + phase → transcribes through the configured STT chain,
      * saves the user turn, then dispatches GenerateAiTurn
-     * asynchronously so the 3–8 s AI reasoning provider + TTS block happens off the web
+     * asynchronously so the 3-8 s AI reasoning provider + TTS block happens off the web
      * worker. Alpine polls GET /debates/{debate}/state to learn when the AI
      * turn is ready.
      *
@@ -176,11 +177,12 @@ class DebateController extends Controller
         // ── AI RESPONSE — dispatched asynchronously (Q-05) ──────────────────
         // The expensive AI reasoning provider + TTS pipeline is now queued. Alpine polls
         // GET /debates/{debate}/state every 2 s to pick up the AI turn when
-        // it arrives. This keeps the web-request latency at 1–2 s (STT only)
-        // instead of 5–10 s (STT + LLM + TTS).
-        $aiAlreadySpoke = $currentRound->turns()
-            ->where('speaker', 'ai')
-            ->exists();
+        // it arrives. This keeps the web-request latency at 1-2 s (STT only)
+        // instead of 5-10 s (STT + LLM + TTS).
+        $isSparring = $debate->mode === DebateMode::Sparring || $debate->mode === 'sparring';
+        $aiAlreadySpoke = $isSparring
+            ? ($request->boolean('ai_first') && $currentRound->turns()->reorder('created_at', 'desc')->orderByDesc('id')->value('speaker') === 'ai')
+            : $currentRound->turns()->where('speaker', 'ai')->exists();
 
         if (! $aiAlreadySpoke) {
             $debate->update(['ai_error' => null]);
@@ -201,12 +203,12 @@ class DebateController extends Controller
         $debateComplete = false;
         $newRound = null;
 
-        if ($debate->mode === 'tournament') {
-            $roundComplete = $this->engine->isRoundComplete($currentRound->refresh());
+        if ($debate->mode === DebateMode::Tournament || $debate->mode === 'tournament') {
+            $roundComplete = $this->engine->isRoundComplete($currentRound->refresh(), $debate);
 
             if ($roundComplete) {
-                $newRound = $this->engine->advancePhase($debate);
-                $debateComplete = ($newRound === null);
+                $newRound = $this->engine->advancePhaseIfComplete($debate, $currentRound);
+                $debateComplete = $this->engine->isDebateComplete($debate);
 
                 // F-02: when all phases are done, mark the status column so
                 // any feature that reads it sees the correct state. Status
@@ -228,6 +230,7 @@ class DebateController extends Controller
             'stt_provider' => $sttProvider,
 
             // AI turn is now async — front-end polls /state.
+            'round_id' => $currentRound->id,
             'ai_queued' => ! $aiAlreadySpoke,
             'ai_text' => null,
             'ai_audio_url' => null,
@@ -259,21 +262,37 @@ class DebateController extends Controller
     {
         $this->authorizeDebate($request, 'view', $debate);
 
-        $currentRound = $this->engine->currentRound($debate);
+        $roundId = $request->query('round_id');
+        $targetRound = is_string($roundId) && $roundId !== ''
+            ? $debate->rounds()->find($roundId)
+            : $this->engine->currentRound($debate);
 
-        if (! $currentRound) {
+        if (! $targetRound) {
             return response()->json([
                 'ai_ready' => false,
                 'debate_done' => $this->engine->isDebateComplete($debate),
             ]);
         }
 
-        $aiTurn = $currentRound->turns()
+        $afterTurnId = $request->query('after_turn_id');
+        if (is_string($afterTurnId) && $afterTurnId !== '') {
+            $latestTurn = $targetRound->turns()->reorder('created_at', 'desc')->orderByDesc('id')->first();
+            if ($latestTurn && $latestTurn->id === $afterTurnId) {
+                return response()->json([
+                    'ai_ready' => false,
+                    'ai_turn' => null,
+                    'ai_error' => $debate->ai_error,
+                ]);
+            }
+        }
+
+        $aiTurn = $targetRound->turns()
             ->where('speaker', 'ai')
-            ->latest()
+            ->reorder('created_at', 'desc')
+            ->orderByDesc('id')
             ->first();
 
-        if (! $aiTurn) {
+        if (! $aiTurn || ($aiTurn->audio_path === null && $aiTurn->audio_error === null)) {
             return response()->json([
                 'ai_ready' => false,
                 'ai_turn' => null,
@@ -281,8 +300,18 @@ class DebateController extends Controller
             ]);
         }
 
+        $roundComplete = $this->engine->isRoundComplete($targetRound->refresh(), $debate);
+        $activeRound = $this->engine->currentRound($debate);
+        $debateComplete = $this->engine->isDebateComplete($debate);
+
         return response()->json([
             'ai_ready' => true,
+            'round_complete' => $roundComplete,
+            'debate_complete' => $debateComplete,
+            'new_phase' => $roundComplete ? $activeRound?->phase : null,
+            'next_speaker' => ($roundComplete && $activeRound)
+                ? ($this->engine->nextSpeaker($debate, $activeRound) === 'user' ? 'user' : 'ai')
+                : null,
             'ai_turn' => [
                 'id' => $aiTurn->id,
                 'transcript' => $aiTurn->transcript,

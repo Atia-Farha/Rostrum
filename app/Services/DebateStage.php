@@ -112,7 +112,7 @@ class DebateStage
             'side_self' => $labels['self'] ?? 'our side',
             'opponent' => $oppoLabels['short'] ?? $opponent,
             'opponent_first' => $oppoLabels['first'] ?? 'the opponent',
-            'opponent_in_speech' => $oppoLabels['opponent'] ?? $opponent,
+            'opponent_in_speech' => $labels['opponent'] ?? $oppoLabels['first'] ?? $opponent,
             'answering' => $answering,
             'answering_label' => $answeringLabel,
             'own_last' => $ownLast,
@@ -424,6 +424,6 @@ class DebateStage
 
         return $counts["{$phase}.{$slot}"]
             ?? $counts[$phase]
-            ?? '100–160';
+            ?? '100-160';
     }
 }
