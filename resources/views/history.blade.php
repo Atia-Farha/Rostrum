@@ -69,11 +69,11 @@
         {{-- Toolbar: filter by format (tabs), then search/status/sort (form) --}}
         <div class="surf-toolbar">
             <div class="surf-segment" role="tablist" aria-label="Filter by debate format">
-                <a href="{{ route('history.index', array_merge(request()->query(), ['tab' => 'tournament'])) }}" role="tab" class="surf-segment-btn {{ request('tab', $defaultTab) === 'tournament' ? 'is-active' : '' }}" aria-selected="{{ request('tab', $defaultTab) === 'tournament' }}">
+                <a href="{{ route('history.index', array_merge(request()->query(), ['tab' => 'tournament'])) }}" role="tab" class="surf-segment-btn {{ request('tab', $defaultTab) === 'tournament' ? 'is-active' : '' }}" aria-selected="{{ request('tab', $defaultTab) === 'tournament' ? 'true' : 'false' }}" aria-controls="history-sessions-panel">
                     Tournament
                     <span class="surf-segment-count">{{ $tournamentCount }}</span>
                 </a>
-                <a href="{{ route('history.index', array_merge(request()->query(), ['tab' => 'sparring'])) }}" role="tab" class="surf-segment-btn {{ request('tab', $defaultTab) === 'sparring' ? 'is-active' : '' }}" aria-selected="{{ request('tab', $defaultTab) === 'sparring' }}">
+                <a href="{{ route('history.index', array_merge(request()->query(), ['tab' => 'sparring'])) }}" role="tab" class="surf-segment-btn {{ request('tab', $defaultTab) === 'sparring' ? 'is-active' : '' }}" aria-selected="{{ request('tab', $defaultTab) === 'sparring' ? 'true' : 'false' }}" aria-controls="history-sessions-panel">
                     Sparring
                     <span class="surf-segment-count">{{ $sparringCount }}</span>
                 </a>
@@ -112,6 +112,7 @@
             </form>
         </div>
 
+        <div id="history-sessions-panel" role="tabpanel">
         @if($debates->isEmpty())
 
             {{-- Nothing on record at all. It is a status region, so a
@@ -288,7 +289,7 @@
                                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                                             Report
                                         </a>
-                                        <a href="{{ route('debates.show', $debate->id) }}" class="surf-btn surf-btn-outline surf-btn-sm surf-btn-icon" title="Open the arena" aria-label="Open the arena">
+                                        <a href="{{ route('debates.show', $debate->id) }}" class="surf-btn surf-btn-outline surf-btn-sm surf-btn-icon" title="Open the arena" aria-label="Open the arena for {{ \Illuminate\Support\Str::limit($motionText, 60) }}">
                                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                                         </a>
                                     @else
@@ -309,7 +310,7 @@
                                           }).then(() => $refs.deleteForm{{ $loop->index }}.submit())">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="surf-btn surf-btn-danger surf-btn-sm surf-btn-icon" title="Delete session" aria-label="Delete session">
+                                        <button type="submit" class="surf-btn surf-btn-danger surf-btn-sm surf-btn-icon" title="Delete session" aria-label="Delete session: {{ \Illuminate\Support\Str::limit($motionText, 60) }}">
                                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <polyline points="3 6 5 6 21 6"/>
                                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -376,6 +377,7 @@
             </div>
 
         @endif
+        </div>
     </div>
 
 </div>

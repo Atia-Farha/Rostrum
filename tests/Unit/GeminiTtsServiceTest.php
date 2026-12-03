@@ -80,4 +80,26 @@ final class GeminiTtsServiceTest extends TestCase
             $this->assertTrue($exception->shouldFallback);
         }
     }
+
+    public function test_it_marks_missing_key_and_4xx_failures_as_eligible_for_edge_fallback(): void
+    {
+        config()->set('services.gemini.key', '');
+
+        try {
+            app(GeminiTtsService::class)->synthesize('A response.', 'en');
+            $this->fail('Expected missing Gemini key to fail.');
+        } catch (TtsProviderException $exception) {
+            $this->assertTrue($exception->shouldFallback);
+        }
+
+        config()->set('services.gemini.key', 'test-key');
+        Http::fake(['*' => Http::response([], 404)]);
+
+        try {
+            app(GeminiTtsService::class)->synthesize('A response.', 'en');
+            $this->fail('Expected 404 from Gemini to fail.');
+        } catch (TtsProviderException $exception) {
+            $this->assertTrue($exception->shouldFallback);
+        }
+    }
 }

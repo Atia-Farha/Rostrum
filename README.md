@@ -1,85 +1,86 @@
 # Rostrum
 
-An AI debate training platform powered by **Groq** for reasoning (motion generation, debate turns, argument rewrites, adjudication) and speech-to-text (Whisper), **Gemini** for text-to-speech, **ElevenLabs** as STT fallback, and **Microsoft Edge TTS** as TTS fallback.
+An AI debate training platform powered by **Groq** for reasoning (motion generation, debate turns, argument rewrites, adjudication) and speech-to-text (Whisper), **Gemini** for text-to-speech, **ElevenLabs Scribe** + browser **Web Speech API** as STT fallbacks, and **Microsoft Edge TTS** as TTS fallback.
 
 ## Table of Contents
 
-- [Rostrum](#rostrum)
-	- [Table of Contents](#table-of-contents)
-	- [Live Demo Link](#live-demo-link)
-		- [Demo Account](#demo-account)
-	- [What It Does](#what-it-does)
-	- [Problem \& Impact](#problem--impact)
-		- [What Problem Does the Project Solve?](#what-problem-does-the-project-solve)
-		- [Who Benefits?](#who-benefits)
-		- [What is the Potential Impact?](#what-is-the-potential-impact)
-	- [How to Use](#how-to-use)
-	- [Features](#features)
-		- [1. Core Debate Engine](#1-core-debate-engine)
-		- [2. AI Opponent — Groq](#2-ai-opponent--groq)
-		- [3. Voice Round-Trip](#3-voice-round-trip)
-		- [4. Fallback Chain (every third-party call has one)](#4-fallback-chain-every-third-party-call-has-one)
-		- [5. Argument Rewrite Assistant](#5-argument-rewrite-assistant)
-		- [6. AI Personas \& Difficulty](#6-ai-personas--difficulty)
-		- [7. Adjudication Report](#7-adjudication-report)
-		- [7a. One Rubric, Not Two](#7a-one-rubric-not-two)
-		- [8. Practice Analytics](#8-practice-analytics)
-		- [9. History \& Session Management](#9-history--session-management)
-		- [10. Accounts \& Access Control](#10-accounts--access-control)
-		- [11. Security Model](#11-security-model)
-		- [12. Language Parity (English / Bangla)](#12-language-parity-english--bangla)
-		- [13. Arena Layout \& Accessibility](#13-arena-layout--accessibility)
-	- [How We Used the APIs](#how-we-used-the-apis)
-		- [Groq API](#groq-api)
-		- [Gemini API (via Google AI Studio)](#gemini-api-via-google-ai-studio)
-		- [ElevenLabs API](#elevenlabs-api)
-	- [Architecture](#architecture)
-		- [1. System Overview](#1-system-overview)
-		- [2. Per-Turn Data Flow (Tournament Mode)](#2-per-turn-data-flow-tournament-mode)
-		- [3. Service Prompt Modes](#3-service-prompt-modes)
-		- [4. Fallback Chain](#4-fallback-chain)
-		- [5. Database Schema (ER Diagram)](#5-database-schema-er-diagram)
-		- [6. Debate Round State Machine](#6-debate-round-state-machine)
-	- [Tech Stack](#tech-stack)
-	- [Requirements](#requirements)
-	- [Deployment](#deployment)
-	- [Local Setup](#local-setup)
-	- [Testing](#testing)
-	- [Project Structure](#project-structure)
-	- [Data Model](#data-model)
-	- [Known Limitations](#known-limitations)
-	- [Author](#author)
-	- [Licence](#licence)
+- [Live Demo](#live-demo)
+  - [Demo Account](#demo-account)
+- [What It Does](#what-it-does)
+- [Problem & Impact](#problem--impact)
+  - [What Problem Does the Project Solve?](#what-problem-does-the-project-solve)
+  - [Who Benefits?](#who-benefits)
+  - [What is the Potential Impact?](#what-is-the-potential-impact)
+- [How to Use](#how-to-use)
+- [Features](#features)
+  - [1. Core Debate Engine](#1-core-debate-engine)
+  - [2. AI Opponent & Prompt Architecture — Groq](#2-ai-opponent--prompt-architecture--groq)
+  - [3. Argument Rewrite Assistant](#3-argument-rewrite-assistant)
+  - [4. AI Personas & Difficulty](#4-ai-personas--difficulty)
+  - [5. Adjudication Report](#5-adjudication-report)
+  - [6. One Rubric, Not Two](#6-one-rubric-not-two)
+  - [7. Practice Analytics](#7-practice-analytics)
+  - [8. History & Session Management](#8-history--session-management)
+  - [9. Language Parity (English / Bangla)](#9-language-parity-english--bangla)
+  - [10. Arena Layout & Accessibility](#10-arena-layout--accessibility)
+- [How We Used the APIs & Fallback Chains](#how-we-used-the-apis--fallback-chains)
+  - [Groq API](#groq-api)
+  - [Gemini API (via Google AI Studio)](#gemini-api-via-google-ai-studio)
+  - [ElevenLabs API & Browser Fallback](#elevenlabs-api--browser-fallback)
+  - [Microsoft Edge TTS Fallback](#microsoft-edge-tts-fallback)
+  - [Resilience Guarantees](#resilience-guarantees)
+- [Architecture](#architecture)
+  - [1. System Overview](#1-system-overview)
+  - [2. Per-Turn Data Flow (Tournament Mode)](#2-per-turn-data-flow-tournament-mode)
+  - [3. Service Prompt Modes](#3-service-prompt-modes)
+  - [4. Fallback Chain](#4-fallback-chain)
+  - [5. Database Schema (ER Diagram)](#5-database-schema-er-diagram)
+  - [6. Debate Round State Machine](#6-debate-round-state-machine)
+- [Accounts & Access Control](#accounts--access-control)
+- [Security Model](#security-model)
+- [Tech Stack](#tech-stack)
+- [Requirements](#requirements)
+- [Local Setup](#local-setup)
+- [Deployment](#deployment)
+- [Testing](#testing)
+- [Project Structure](#project-structure)
+- [Known Limitations](#known-limitations)
+- [Author](#author)
+- [Licence](#licence)
 
-## Live Demo Link
+---
+
+## Live Demo
 
 **Live Site:** https://rostrum.onrender.com
 
 ### Demo Account
 
-Sign in with the seeded account to see the product with a record already on it — a completed debate and its adjudication report:
+Sign in with the seeded account (`SeedAccountSeeder`) to see the product with a record already on it — a completed debate and its adjudication report (`TournamentModeSeeder`):
 
-| Email              | Password       |
-|--------------------|----------------|
+| Email | Password |
+|---|---|
 | `demo@rostrum.app` | `rostrum-demo` |
 
-The same panel is on the live sign-in screen under **"Try the demo account"**, with a button that fills both fields for you.
+The same panel is on the live sign-in screen under **"Try the demo account"**, with a button that fills both fields for you. That demo debate belongs to the demo account alone — no other account can read it, and every newly registered account opens on an empty history.
 
-> **Note:** The demo is hosted on Render's free tier and may take a while to load on the first request due to cold starts.
+> **Note:** The demo is hosted on Render's free tier and may take a while to load on the first request due to cold starts. It also depends on external AI providers, which may be rate-limited or unavailable; run it locally with your own API keys for reliable evaluation.
 
-> **Note:** The live site depends on external AI providers, which may be rate-limited or unavailable. Run it locally with your own API keys for reliable evaluation.
+---
 
 ## What It Does
 
 Rostrum is an on-demand debate sparring partner, coach, and judge — rolled into a single web app.
 
-A user picks a debate motion (or generates one with Groq), selects a side, an AI persona, and a difficulty level, then debates **by speaking aloud** through a structured 3-phase round (Opening → Rebuttal → Closing). **Groq** reasons about the debate (generating the AI opponent's turns, rewriting arguments, and adjudicating) and transcribes speech via Whisper; **Gemini** generates the opponent audio, with **Microsoft Edge TTS** as fallback. **ElevenLabs Scribe** serves as an additional STT fallback when both Groq Whisper models fail. After the round, Groq produces a scored feedback sheet modeled on real Asian Parliamentary debate rubrics.
+A user picks a debate motion (or generates one with Groq), selects a side, an AI persona, and a difficulty level, then debates **by speaking aloud** through a structured 3-phase round (**Opening → Rebuttal → Closing**) or an open-ended **Sparring** exchange. After the round, Groq produces a scored feedback sheet modeled on real Asian Parliamentary debate rubrics.
 
-In mid-debate, the user can tap "Improve argument" on any of their own speeches. Groq rewrites it live — showing a slot-aware before/after that visually demonstrates the model improving human reasoning in real time, not just answering a question.
+In mid-debate, the user can tap **"Improve argument"** on any of their own speeches. Groq rewrites it live — showing a slot-aware before/after that visually demonstrates the model improving human reasoning in real time, not just answering a question.
 
 Every practice belongs to an account. The overview page turns a record of debates into a picture of a debater's practice — a score trend over time, where the marks are won, and how much of each phase's time was actually used.
 
 The entire experience works in both **English and Bangla**, end to end: motions, AI arguments, spoken voice (with native Bangla voices), rewrite suggestions, and adjudication feedback.
+
+---
 
 ## Problem & Impact
 
@@ -101,11 +102,11 @@ Existing learning avenues fail debaters in three critical ways:
 - **Bilingual Empowerment:** By keeping the whole round bilingual — motions, STT, AI turns, speech rewrites, and the judge's own findings — Rostrum bridges the tech gap for regional debate circuits in South Asia.
 - **Actionable AI-Powered Pedagogy:** Rather than just scoring a debate at the end, Rostrum's live "Improve argument" feature visually demonstrates how to transform weak reasoning into tournament-grade speeches in real time.
 
+---
+
 ## How to Use
 
 > **An account is required to use the app.** Only the landing page, the sign-in screen and the registration screen are public — every other page needs a signed-in account. Your history, reports and voice recordings belong to that account.
->
-> A seeded demo account is created by the seeders — see [Demo Account](#demo-account) for the credentials. It owns the seeded demo debate and its adjudication report. That demo debate belongs to the demo account alone — no other account can read it, and every newly registered account opens on an empty history.
 
 1. **Overview (`/dashboard/overview`):**
    - Sign in and land on the overview page: your metric strip (debates, reports, average and best score), your score trend over time, where your marks are won, and your four most recent debates. A new account starts with nothing on record, and fills the page by debating.
@@ -113,7 +114,7 @@ Existing learning avenues fail debaters in three critical ways:
 2. **Configure Your Debate Session (`/dashboard/setup`):**
    - **Language:** Choose between English or Bangla. The AI opponent answers in the same language, and the voice you hear changes with it.
    - **Motion:** Select a pre-loaded topic, enter your own motion, or click **"Generate with Groq"** for an AI-suggested motion.
-   - **Side:** Choose **Government** (Proposing) or **Opposition** (Opposing).
+   - **Side:** Choose **Government** (Proposing), **Opposition** (Opposing), or **Auto**.
    - **AI Persona:** Select your AI practice partner (**Calm Logician**, **Aggressive Cross-Examiner**, or **Devil's Advocate**).
    - **Difficulty:** Pick from **Beginner**, **Intermediate**, **Advanced**, or **World Champion**.
    - **Format:** Choose **Tournament Mode** (structured 3-phase round) or **Sparring Mode** (flexible back-and-forth).
@@ -121,12 +122,11 @@ Existing learning avenues fail debaters in three critical ways:
 3. **Enter the Arena (`/debates/{id}`):**
    - Click the **Mic button** to begin recording your speech. On a phone the mic docks at the foot of the screen, with the phase clock beside it.
    - Speak your arguments clearly in your chosen language.
-   - Click **Stop** when finished — Groq Whisper transcribes your voice while the AI opponent's response is generated by Groq reasoning.
-   - Hear the AI speak back through Gemini TTS, with Edge TTS used automatically if Gemini is unavailable.
+   - Click **Stop** when finished — your voice is transcribed, the AI opponent's response is generated asynchronously, and the AI audio plays back automatically.
 
 4. **Improve Your Arguments Mid-Debate:**
    - Tap **"Improve argument"** under any of your speech bubbles.
-   - View Groq's live, slot-aware rewrite along with 2-3 coaching pointers explaining what was strengthened. The rewrite is targeted by the phase *and* the slot: a reply is coached as a reply, and an opening as an opening.
+   - View Groq's live, slot-aware rewrite along with 2–3 coaching pointers explaining what was strengthened. The rewrite is targeted by the phase *and* the slot: a reply is coached as a reply, and an opening as an opening.
 
 5. **Review Your Adjudication Report (`/debates/{id}/feedback`):**
    - Complete all rounds (Opening, Rebuttal, Closing) and click **"View Adjudication →"** in the podium. In Sparring Mode the round has no fixed phases, so you end it yourself with **"End Round & Get Feedback"**.
@@ -135,6 +135,8 @@ Existing learning avenues fail debaters in three critical ways:
    - Check how much of your time you actually used against each phase's budget.
    - Export your report as a **PDF** or copy the full debate transcript as a text file.
 
+---
+
 ## Features
 
 ### 1. Core Debate Engine
@@ -142,45 +144,30 @@ Existing learning avenues fail debaters in three critical ways:
 - **Sparring Mode** — Informal adaptive back-and-forth. The AI picks its move dynamically: follow-up question, contradiction callout, live challenge, or standard rebuttal. It tags its move type (`[FOLLOW-UP]`, `[CHALLENGE]`, etc.) which is parsed, stored in the DB, and shown as a badge on the AI's bubble. The tag set is **closed on purpose** — only those four tags are recognised, so a bracket that is not one of them (a quoted phrase, a citation) stays in the speech where it belongs instead of being swallowed by the parser.
 - **Phase-aware turn engine** — `DebateRoundEngine` enforces speaking order by phase, including the Closing reversal. First-speaker logic is computed from `user_side` + `phase`, never guessed.
 - **Slot-aware stage brief** — `DebateStage` works out where a speaker stands when they speak: the phase, the slot within it (first or second), the speech they are answering, and what their own side has already established. The slot is derived from the round's actual turns, not from a counter, so a round that was resumed or partly failed still describes itself correctly.
-  - **A note on reading the config.** The stage profiles and the word counts are keyed `"{phase}.{first|second}"` — the key itself contains a dot. They are read as **flat array keys** (`config('debate.stage_profiles', [])[$key]`), *not* through Laravel's dot-notation lookup, because `config('debate.stage_profiles.opening.first')` resolves to the `first` key *inside* `opening` — which silently falls every profile back to `sparring`, and puts the "Sparring Exchange" role on a tournament opening.
+  - **A note on reading the config:** The stage profiles and the word counts are keyed `"{phase}.{first|second}"` — the key itself contains a dot. They are read as **flat array keys** (`config('debate.stage_profiles', [])[$key]`), *not* through Laravel's dot-notation lookup, because `config('debate.stage_profiles.opening.first')` resolves to the `first` key *inside* `opening` — which silently falls every profile back to `sparring`, and puts the "Sparring Exchange" role on a tournament opening.
 
-### 2. AI Opponent — Groq
+### 2. AI Opponent & Prompt Architecture — Groq
 - One Groq call per AI turn, given: the full prior transcript (labeled per phase and per role), a **stage brief**, the persona's system prompt, the debate register, the difficulty modifier, and the motion + side.
-- **Model priority (all via Groq Chat Completions API):**
-  1. **Primary:** `openai/gpt-oss-120b`
-  2. **First fallback:** `qwen/qwen3.8-27b`
-  3. **Second fallback:** `openai/gpt-oss-20b`
-- Automatic sequential fallback on rate limits, provider unavailability, timeouts, or service failures. All models share the same system prompts, conversation history, and response structure.
-- **The stage brief — phase AND slot aware:** a phase holds two speeches and the two are not the same speech, so the prompt names the slot as well as the phase. The first speaker of the opening builds the case; the second *answers* it. The first speaker of the closing weighs the debate; the second takes the last word. The brief carries the speech being answered (quoted verbatim), what the speaker's own side has already put into the round, and which phases are still to come — so a closing introduces no new arguments and a reply does not rebuild a case already made.
+- **The stage brief — phase AND slot aware:** A phase holds two speeches and the two are not the same speech, so the prompt names the slot as well as the phase. The first speaker of the opening builds the case; the second *answers* it. The first speaker of the closing weighs the debate; the second takes the last word. The brief carries the speech being answered (quoted verbatim), what the speaker's own side has already put into the round, and which phases are still to come — so a closing introduces no new arguments and a reply does not rebuild a case already made.
 - Four distinct prompt modes, all through the same Groq service: motion generation (A), debate turn (B), argument rewrite (C), and adjudication (D).
-- **Debate register:** a shared directive that makes the output a speech rather than an essay — signposted, in full spoken sentences, with no headings or markdown, and each argument given as claim → mechanism → impact. The sides speak under their parliamentary roles (Government team / Opposition team) rather than as "you" and "the AI", which gives the AI a stance to argue from and the transcript the shape of a debate.
-- **Slot-aware rewrite (C):** the rewrite prompt changes what it optimises for by phase *and* slot — Opening = build the constructive case; Rebuttal = sharper surgical clash; Closing = impact comparison and persuasive framing. A reply stays a reply; an opening stays an opening. The rewrite is cached per turn so repeat requests are instant.
+- **Debate register:** A shared directive that makes the output a speech rather than an essay — signposted, in full spoken sentences, with no headings or markdown, and each argument given as claim → mechanism → impact. The sides speak under their parliamentary roles (Government team / Opposition team) rather than as "you" and "the AI", which gives the AI a stance to argue from and the transcript the shape of a debate.
+- **Slot-aware rewrite (C):** The rewrite prompt changes what it optimises for by phase *and* slot — Opening = build the constructive case; Rebuttal = sharper surgical clash; Closing = impact comparison and persuasive framing. A reply stays a reply; an opening stays an opening. The rewrite is cached per turn so repeat requests are instant.
 - **Structured adjudication (D):** Groq returns strict JSON scored on Matter (/40), Manner (/30), Method (/30) + fallacy list + 3–5 grounded feedback bullets (each quoting the user's exact words from the transcript) + a verdict. A `parseJson` helper strips stray markdown fences and falls back gracefully if JSON decoding fails.
-- **Retry/resilience:** Groq reasoning models are tried in configured order for rate limits and temporary service failures. A 400 is not retried because asking again will not change the result. Human-readable errors—not raw exceptions—are returned if every model fails, and round state is preserved.
+- **Retry/resilience:** Groq reasoning models are tried in configured order for rate limits, timeouts, malformed responses, and temporary service failures (organization-wide daily rate limits are not retried across models). A 400 is not retried because asking again will not change the result. Human-readable errors—not raw exceptions—are returned if every model fails, and round state is preserved.
 
-### 3. Voice Round-Trip
-- **STT:** Groq Whisper `whisper-large-v3` transcribes the user's audio with `whisper-large-v3-turbo`, ElevenLabs Scribe, and browser Web Speech API in that order as fallbacks. The selected language (`en`/`bn`) is preserved throughout.
-- **TTS:** Gemini `gemini-3.8-flash-lite-tts` produces a stable configured voice in English or Bangla. Microsoft Edge TTS is used automatically if Gemini is unavailable.
-
-### 4. Fallback Chain (every third-party call has one)
-1. **STT:** Groq Whisper `whisper-large-v3` → Groq Whisper `whisper-large-v3-turbo` → ElevenLabs Scribe STT → browser Web Speech API. The selected language is retained at every step.
-2. **TTS:** Gemini `gemini-3.8-flash-lite-tts` → Microsoft Edge TTS → text-only response if both are unavailable.
-3. **Reasoning (motion generation, debate turns, rewrites, adjudication):** Groq `openai/gpt-oss-120b` → `qwen/qwen3.8-27b` → `openai/gpt-oss-20b`.
-4. User audio is always saved to disk even when STT fails. Partial results (`stt_error`, `ai_error`) are always included in the JSON response — Alpine.js handles whatever succeeded.
-
-### 5. Argument Rewrite Assistant
+### 3. Argument Rewrite Assistant
 - Available mid-debate on any of the user's own turns — not locked to the end of a round.
 - Sends transcript + motion + side + phase to **Groq** → returns a full rewritten version + 2–3 short bullets explaining what changed.
 - Renders as a full-width "Enhanced Version" card below the user's turn in the arena, with the bullets under a "What changed" heading. The card is rendered by a shared `x-rewrite-panel` component on the server-rendered path and by the same markup inline in JavaScript on the live path, so a rewrite looks the same whether the page was loaded before or after the turn was spoken.
 - Rewrite does NOT replace the user's turn in the transcript sent to the AI or scored by the adjudicator — it's a pure coaching tool.
 
-### 6. AI Personas & Difficulty
+### 4. AI Personas & Difficulty
 Three personas × four difficulty levels — orthogonal axes:
 - **Persona** controls *style*: Calm Logician (structured, evidence-led), Aggressive Cross-Examiner (rapid-fire challenges), Devil's Advocate (contrarian, wry).
 - **Difficulty** controls *skill*: Beginner (lets weaknesses pass) → Intermediate (club-level) → Advanced (tournament-level, link-turns, impact calculus) → World Champion (identifies the single weakest link and targets it directly).
-- Difficulty is implemented as a config-based prompt fragment appended at call time — no extra DB columns, no extra API calls.
+- Difficulty is implemented as a config-based prompt fragment (`config('debate.difficulty_prompts')`) appended at call time — no extra DB columns, no extra API calls.
 
-### 7. Adjudication Report
+### 5. Adjudication Report
 A scorecard on its own tells a reader where points were lost but not what to do about it. The report is therefore built around `App\Support\ReportAnalysis`, which reads the adjudication and the transcript and returns everything the page renders. Nothing in it is invented and nothing in it is stored — it is all derived at request time.
 
 - **The brief** — four lines of ordinary language at the top: what the mark means, what worked, what cost the round the most, and the one thing to change. A reader who wants only the brief never has to scroll past it.
@@ -192,10 +179,10 @@ A scorecard on its own tells a reader where points were lost but not what to do 
 - **Bangla-aware word counts** — Bangla is written without spaces between words, so a whitespace count would report one word for a whole paragraph. Counts fall back to characters (scaled by the ~5-character average Bangla word) when the debate is in Bangla.
 - Verdict, 100-point score breakdown, fallacy count badge on the cover, color-coded progress bars, per-fallacy phase tags, printable PDF via `window.print()` with `@media print` CSS, copyable transcript.
 
-### 7a. One Rubric, Not Two
+### 6. One Rubric, Not Two
 The judge and the report read from the same source. `config('debate.rubric')` holds the three criteria, their weights, their band descriptors and the overall grade bands — and `GroqReasoningService::rubricPromptText()` writes that config into the adjudication prompt. The judge is told where each band starts, so it does not invent its own thresholds, and the report never prints a band the judge did not apply. A report that describes a rubric the judge never scored against is a document that misrepresents its own method.
 
-### 8. Practice Analytics
+### 7. Practice Analytics
 The overview page turns a record of debates into a picture of a debater's practice. Every figure is scoped to the signed-in account, so a stat never counts somebody else's debate.
 
 - **Metric strip** — debates, reports, average score and best score. The reports tile is counted from the *reports*, not from the debates: a debate in progress has no mark, and a note sitting under the reports count has to describe the same set the count names.
@@ -204,73 +191,20 @@ The overview page turns a record of debates into a picture of a debater's practi
 - **Reports by difficulty** — every difficulty is listed even when it has no reports yet, because a bar chart whose axis changes shape between visits is harder to read, not easier.
 - **Readable without colour** — the trend's scale sits outside the plot and the readings are real text laid over it, so the chart never depends on colour alone to be read and the numbers stay the same size whatever the chart is scaled to. The chart carries an `aria-label` that states the range and every score in the series.
 
-### 9. History & Session Management
+### 8. History & Session Management
 - Debate history is **account-scoped** — every debate in the list belongs to the signed-in account, so history follows the user across devices and browsers.
 - **Format tabs** (Tournament / Sparring) open on the format the reader actually has records for, so the page never opens on an empty tab.
 - **Search** by motion text, **filter** by status (adjudicated / in progress), and **sort** by newest, oldest, highest score or lowest score. The record count follows the active tab and its filters, so the header always agrees with the table below it.
 - Every row carries its format, side and difficulty, and an in-progress session is labelled as such rather than given a score.
-- The seeded demo debate belongs to the demo account alone. It is **not** pushed into any other account's history — an account's record is a record of that account's own practice — and a newly registered account opens on an empty ledger.
 
-### 10. Accounts & Access Control
-- **An account is required to use the app.** Only three pages are reachable without one: the landing page, the sign-in screen and the registration screen. Every dashboard page and every endpoint behind it requires a signed-in account.
-- **Register / Sign In / Sign Out** (`/register`, `/login`). Signing out sits in the navigation rail rather than behind an account menu — a menu holding one button was a click for nothing, and the destinations it used to repeat are listed directly above it.
-- **Four main pages, one click apart.** The nav keeps them permanently in reach for a signed-in account:
-
-  | Page | Route | What it holds |
-  |---|---|---|
-  | Overview | `/dashboard/overview` | Metric strip (debates, reports, average & best score), a score-trend chart, rubric averages (Matter / Manner / Method), reports by difficulty, and the four most recent debates |
-  | New Debate | `/dashboard/setup` | Language, motion, side, persona, difficulty and format for the next session |
-  | History | `/dashboard/history` | Every debate the account owns, with search and filters |
-  | Account Settings | `/dashboard/settings` | Profile, password, and account deletion |
-
-- **Overview page** (`/dashboard/overview`) — the landing page after sign-in, and a report rather than a launcher: the rail already carries the one action the product exists for. It opens with a metric strip, then three analytics — the **score trend** (every scored debate plotted oldest-first, so the line reads as time passing), **rubric averages** (where the marks are won, read against each criterion's own maximum) and **reports by difficulty** — then the four most recent debates. A brand-new account is never a blank screen: it gets a "Start Your First Debate" call to action. Nothing is shown twice: the four recent debates are the only list of sessions on the page, and an unscored session is labelled *In progress* rather than given a zero.
-- **Account settings** (`/dashboard/settings`) — profile, password, and account deletion only. The page states the account once (name, email, and when it was opened) and then the four things that can be changed about it. It deliberately carries **no statistics**: a settings page that also reports your numbers is asking for attention it has not earned, and the overview already owns the full stat display.
-- **Seeded account** — `SeedAccountSeeder` creates a demo account that owns the seeded demo debate *and* its adjudication report, so signing in opens an account that already has a debate and a report on record. Credentials come from `SEED_ACCOUNT_*` in the environment.
-- Deleting an account cascades to every debate, round, turn, rewrite and adjudication it owns.
-
-### 11. Security Model
-
-The authorization rules are enforced in one place — `App\Policies\DebatePolicy` — so every route that touches a debate checks the same rule. Laravel resolves a policy method before a string gate of the same name, which is why `can:view,debate`, `can:participate,debate`, `can:adjudicate,debate`, `can:rewrite,debate` and `can:delete,debate` all land on the policy.
-
-| Ability | Rule |
-|---|---|
-| `view` | The owner only |
-| `participate` | The owner only |
-| `adjudicate` | The owner only |
-| `rewrite` | The owner only |
-| `delete` | The owner only |
-
-There is **no shared sample**. The seeded demo debate is owned by the demo account like any other debate, so an account's record is a record of that account's own practice and nobody else's — and a newly registered account opens on an empty ledger.
-
-**Public surface** — `/`, `/login`, `/register`, plus `/healthz` for monitors. Everything else redirects anonymous visitors to the sign-in screen, remembering the intended URL so a deep link survives sign-in. The protected set is `/dashboard/*`, `/debates/*` and every write endpoint behind them.
-
-**Ownership (IDOR)** — the policy is applied both as route middleware and again inside `DebateController` (defence in depth). A turn may only be rewritten through the debate it belongs to, so a turn from one debate cannot be reached through another debate's URL.
-
-**Voice recordings are private.** User recordings and synthesised speech live on the *private* disk and are streamed back through `GET /debates/{debate}/audio/{file}`, which checks ownership. They are never served off the public disk, and the response is marked `Cache-Control: private` so a shared proxy cannot keep serving a recording after the owner signs out. The file name is reduced to a bare filename and matched against a strict pattern before it is read, so the endpoint cannot be used to traverse outside the audio directory.
-
-**JSON endpoints answer JSON.** The `fetch()` endpoints (motion generation, turn submission, adjudication, rewrite) send `Accept: application/json`, so a validation failure comes back as a `422` JSON body with a field-error map instead of an HTML redirect page — the browser can then show the actual reason rather than a generic failure. Ordinary form posts (the debate setup form) keep the redirect-back-with-errors behaviour the Blade views rely on, and an anonymous `fetch()` gets a `401` JSON body rather than a redirect it cannot parse.
-
-**Brute-force protection** — five failed sign-ins lock an account for 15 minutes (counted per account, so one attacker cannot lock everyone out). A successful sign-in clears the counter. The route-level throttle is a backstop for the *spray* pattern: 12 attempts/min per address+IP and 20/min per IP.
-
-**Rate limits** — sign-in 12/min per account+IP and 20/min per IP; registration 5/min and 20/hour per IP; AI-backed endpoints 20/min and 300/hour per account, with a 60/min per-IP ceiling.
-
-**Passwords** — at least 10 characters with upper case, lower case and a digit, enforced on registration *and* on password change. Email addresses are lower-cased and trimmed before validation, so `Ada@Example.com` and `ada@example.com` cannot become two accounts.
-
-**Sessions & headers** — the session ID is regenerated on sign-in (no session fixation) and invalidated on sign-out; cookies are `HttpOnly` and `SameSite=Lax`, and `Secure` when `SESSION_SECURE_COOKIE=true` (set in `render.yaml` for the deployed environment). Every response carries `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy` and `Permissions-Policy` from `App\Http\Middleware\SecurityHeaders`. CSRF protection ships with Laravel's default `web` middleware group and is applied to every form and every `fetch` call.
-
-> **No Content-Security-Policy.** The app loads Google Fonts and a CDN fallback for Alpine.js, and it uses inline Alpine.js expressions throughout. A strict CSP would need nonces threaded through every view, plus an explicit allowlist for the font and script origins. That is a larger change and is deliberately left out rather than half-done.
-
-**Outbound calls** — TLS verification is on for every Groq, Gemini, and ElevenLabs request. The Docker image installs `ca-certificates` and runs `update-ca-certificates` so the certificate chain can be validated.
-
-### 12. Language Parity (English / Bangla)
+### 9. Language Parity (English / Bangla)
 - UI strings are in English; the **debate content** is fully bilingual — motions, both speakers' turns, the judge's findings, the fallacies and the verdict all come back in the language the debate was held in.
 - Font stack loads **Inter + Noto Sans Bengali** from Google Fonts — Bangla renders correctly in every view including the printable feedback sheet.
 - The report's own analysis is language-aware where it counts: word counts fall back to a character-based count for Bangla (which does not space its words), and the transcript and transcript download render in the debate's language.
-- **The derived analysis prose is English in both languages.** The brief, the grade ladder's band summaries, the phase notes ("the case was left undeveloped") and the delivery commentary are written in English, because they are derived in PHP rather than generated by Gemini. A Bangla report therefore has Bangla *judging* inside English *scaffolding* — the findings, the mark and the transcript are Bangla; the four-line brief around them is not. Localising that scaffolding is the obvious next step, and it is a matter of translating a fixed set of strings rather than of changing any logic.
+- **The derived analysis prose is English in both languages.** The brief, the grade ladder's band summaries, the phase notes ("the case was left undeveloped") and the delivery commentary are written in English, because they are derived in PHP rather than generated by the AI. A Bangla report therefore has Bangla *judging* inside English *scaffolding* — the findings, the mark and the transcript are Bangla; the four-line brief around them is not. Localising that scaffolding is a matter of translating a fixed set of strings rather than of changing any logic.
 
-### 13. Arena Layout & Accessibility
-The arena is the screen a debater actually uses, so it was rebuilt around a few rules that the test suite enforces.
-
+### 10. Arena Layout & Accessibility
+The arena is the screen a debater actually uses, so it was rebuilt around a few rules that the test suite enforces:
 - **Two panes, one switcher.** The transcript and the podium are separate panes. Below 900px they cannot both fit, so a panel switcher toggles between them; it is a group of toggles, keyboard-operable, and it marks the visible panel without taking the view.
 - **The mic moves to a dock.** On a phone the microphone leaves the podium panel and docks at the foot of the screen, where a thumb rests. It is outside the panel switcher, exactly one microphone is shown at a time, and the dock carries the phase clock — a reader can see their time while reading the argument.
 - **The arena fills the viewport** instead of scrolling the page; each pane scrolls on its own, and the arena claims exactly the space the shell leaves it.
@@ -279,43 +213,46 @@ The arena is the screen a debater actually uses, so it was rebuilt around a few 
 - **Attribution lives in the podium, once.** The logic model, the transcriber and the voice are named in a single *AI Stack* panel — not beside every speech, where they pushed the speakers' names out of line with their own arguments, and not twice in the podium, where a reader could not tell whether the two answers were the same one.
 - **Printable as a transcript.** The arena has a print stylesheet, and the report is a clean printable document (`@media print`) with the header and navigation removed.
 - **The opponent's speech arrives in full.** It used to type itself out a character at a time, timed to finish as the audio did — which meant the reader could not read the argument until the speaker had finished saying it. The speech is now placed into the bubble in one go, and the voice plays alongside text the reader already has. The *turn* still ends when the speech ends, so the microphone stays locked while the opponent is talking and the reader never records over the top of the AI.
-- **The clock belongs to the phase.** Each phase has its own budget (Opening 3 min, Rebuttal and Closing 2 min), and the timer resets to the *current* phase's budget whenever the phase changes. It used to reset to a single global value, so the Opening's 180-second clock carried into the Rebuttal and the Closing — a debater reading a 120-second phase against a 180-second timer.
+- **The clock belongs to the phase.** Each phase has its own budget (Opening 3 min, Rebuttal and Closing 2 min), and the timer resets to the *current* phase's budget whenever the phase changes.
 - **Keyboard shortcuts, declared in the markup.** A shortcut is declared with `data-nav-shortcut="n"` on the element it activates, so the badge beside the shortcut and the shortcut itself come from one source and cannot disagree. The handler stays out of the way while the user is typing: anything inside an input, a textarea, a select or a contenteditable region is left alone, and a modifier key means the keystroke belongs to the browser or the OS.
 
-## How We Used the APIs
+---
 
-### Groq API
-
-| Feature | How Groq is used |
-|---|---|
-| AI Reasoning (motion generation, debate turns, sparring moves, argument rewrites, adjudication) | `openai/gpt-oss-120b` primary, with `qwen/qwen3.8-27b` and `openai/gpt-oss-20b` fallbacks |
-| Speech-to-Text | `whisper-large-v3` primary, `whisper-large-v3-turbo` fallback — both language-pinned (`en`/`bn`) |
-
-### Gemini API (via Google AI Studio)
-
-| Feature | How Gemini is used |
-|---|---|
-| Text-to-Speech | `gemini-3.8-flash-lite-tts` — primary TTS for both English and Bangla, stable configured voice per language |
-
-### ElevenLabs API
-
-| Feature | How ElevenLabs is used |
-|---|---|
-| STT fallback | `scribe_v1` endpoint, language-pinned (`eng`/`ben`) — activated when both Groq Whisper models fail |
+## How We Used the APIs & Fallback Chains
 
 All Groq, Gemini, and ElevenLabs calls go through server-side Laravel services — API keys never touch the browser.
 
-**Per-turn flow:**
-1. User speaks → Alpine.js records via `MediaRecorder`
-2. Audio blob POSTed to `/debates/{debate}/turns` (same-origin, no CORS)
-3. Laravel saves audio, sends to **Groq Whisper** `whisper-large-v3` for STT
-4. If STT fails → **Groq Whisper fallback** `whisper-large-v3-turbo`
-5. If both Groq models fail → **ElevenLabs Scribe** STT
-6. If all STT fails → **Web Speech API** (browser)
-7. Otherwise → Groq reasoning (`openai/gpt-oss-120b` → `qwen/qwen3.8-27b` → `openai/gpt-oss-20b`)
-8. TTS: **Gemini** `gemini-3.8-flash-lite-tts` → **Microsoft Edge TTS** → text-only fallback
-9. Laravel persists turns, advances phase if round complete, returns JSON
-10. Alpine swaps HTML into page — no full reload
+### Groq API
+
+| Feature | Model Priority & Usage |
+|---|---|
+| **AI Reasoning** (motion generation, debate turns, sparring moves, argument rewrites, adjudication) | `openai/gpt-oss-120b` primary → `qwen/qwen3.8-27b` → `openai/gpt-oss-20b` fallbacks |
+| **Speech-to-Text** | `whisper-large-v3` primary → `whisper-large-v3-turbo` fallback — both language-pinned (`en` / `bn`) |
+
+### Gemini API (via Google AI Studio)
+
+| Feature | Model Priority & Usage |
+|---|---|
+| **Text-to-Speech** | `gemini-3.8-flash-lite-tts` — primary TTS for both English and Bangla, stable configured voice per language (`Kore`) |
+
+### ElevenLabs API & Browser Fallback
+
+| Feature | Model Priority & Usage |
+|---|---|
+| **STT Fallback 1** | ElevenLabs Scribe (`scribe_v3`), language-pinned (`eng` / `ben`) — activated when both Groq Whisper models fail |
+| **STT Fallback 2** | Browser **Web Speech API** (`en-US` / `bn-BD`) — activated when all server STT providers are unavailable |
+
+### Microsoft Edge TTS Fallback
+
+| Feature | Usage |
+|---|---|
+| **TTS Fallback** | `edge-tts` Python package (`en-US-AvaMultilingualNeural` / `bn-BD-NabanitaNeural`) — activated automatically when Gemini TTS is unavailable; falls back to text-only if both fail |
+
+### Resilience Guarantees
+- User audio is always saved to disk even when STT fails.
+- Partial results (`stt_error`, `ai_error`, `audio_error`) are always included in the JSON response — Alpine.js handles whatever succeeded without losing round state.
+
+---
 
 ## Architecture
 
@@ -323,73 +260,94 @@ All Groq, Gemini, and ElevenLabs calls go through server-side Laravel services �
 
 ```mermaid
 graph TD
-    Browser["Browser\nBlade + Alpine.js + Tailwind CSS v4"]
+    Browser["Browser\nBlade + Alpine.js + Tailwind CSS v4\nMediaRecorder + Web Speech API fallback"]
 
     subgraph Laravel["Laravel 13 Monolith (PHP 8.3+)"]
-        AU["AuthController\nregister · login · logout\nlockout · email normalisation"]
-        SC["SetupController\nmotion generation\ndebate creation"]
-        DC["DebateController\nsubmitTurn · rewriteTurn\nadjudicate · feedback · transcript\naudio"]
-        HC["HistoryController\nlist · delete"]
-        DBC["DashboardController\noverview · stats · analytics"]
-        ACC["AccountController\nprofile · password · delete"]
-        DRE["DebateRoundEngine\nphase order · Closing reversal\nround completion"]
-        DS["DebateStage\nphase + slot brief\nspeech being answered"]
-        RA["ReportAnalysis\nbrief · ladders · findings\ndelivery · phases"]
-        ST["ScoreTrend\nSVG trend chart geometry"]
-        POL["DebatePolicy\nview · participate · adjudicate\nrewrite · delete"]
-        GRS["GroqReasoningService\nReasoning (3-model fallback)\nMotion, Turns, Rewrites, Adjudication"]
-        GSS["GroqSpeechToTextService\nSTT (Whisper 2-model fallback)"]
-        GTS["GeminiTtsService\nTTS (Gemini)"]
-        ESS["ElevenLabsSpeechToTextService\nSTT fallback (Scribe)"]
-        ETS["EdgeTtsService\nTTS fallback (Edge TTS)"]
-        STS["SpeechToTextService\nSTT orchestrator\nGroq → ElevenLabs → Web Speech"]
+        subgraph Controllers["HTTP Controllers"]
+            AU["AuthController\nregister · login · logout\nlockout · email normalisation"]
+            SC["SetupController\nmotion generation\ndebate creation"]
+            DC["DebateController\nsubmitTurn · state · rewriteTurn\nadjudicate · feedback · transcript · audio"]
+            HC["HistoryController\nlist · delete"]
+            DBC["DashboardController\noverview · stats · analytics"]
+            ACC["AccountController\nprofile · password · delete"]
+        end
+
+        subgraph Domain["Domain & Authorization"]
+            DRE["DebateRoundEngine\nphase order · Closing reversal\nround completion"]
+            DS["DebateStage\nphase + slot brief\nspeech being answered"]
+            RA["ReportAnalysis\nbrief · ladders · findings\ndelivery · phases"]
+            ST["ScoreTrend\nSVG trend chart geometry"]
+            POL["DebatePolicy\nview · participate · adjudicate\nrewrite · delete"]
+        end
+
+        subgraph Jobs["Queue Jobs"]
+            GAT["GenerateAiTurn\nasync AI speech generation"]
+            STA["SynthesizeTurnAudio\nasync TTS + fallback"]
+        end
+
+        subgraph Services["AI & Speech Services"]
+            GRS["GroqReasoningService\n3-model fallback\nMotion, Turns, Rewrites, Adjudication"]
+            STS["SpeechToTextService\nSTT orchestrator"]
+            GSS["GroqSpeechToTextService\nWhisper v3 → v3-turbo"]
+            ESS["ElevenLabsSpeechToTextService\nScribe STT fallback"]
+            GTS["GeminiTtsService\nGemini TTS"]
+            ETS["EdgeTtsService\nMicrosoft Edge TTS fallback"]
+        end
+
         DB[("SQLite\nusers · motions · personas\ndebates · rounds\nturns · turn_rewrites\nadjudications")]
-        DISK[("Private Disk\nstorage/app/private/audio/\nuser WebM · AI MP3/WAV")]
+        DISK[("Private Disk\nstorage/app/private/audio/\nuser WebM · AI WAV/MP3")]
     end
 
-    Gemini["Gemini TTS\nGoogle AI Studio REST API"]
-    GroqAPI["Groq API\nReasoning models + Whisper STT"]
+    GroqAPI["Groq API\nReasoning + Whisper STT"]
     ElevenLabs["ElevenLabs API\nScribe STT"]
+    Gemini["Gemini TTS\nGoogle AI Studio REST API"]
     EdgeTTS["Microsoft Edge TTS\nedge-tts Python package"]
 
-    Browser -->|"form POST register/login/logout"| AU
-    Browser -->|"fetch POST audio+phase\nfetch POST rewrite\nform POST adjudicate"| DC
-    Browser -->|"fetch POST generate motion\nform POST create debate"| SC
-    Browser -->|"GET /dashboard/history\nDELETE /debates/{id}"| HC
-    Browser -->|"GET /dashboard/overview"| DBC
-    Browser -->|"GET/PATCH/DELETE /dashboard/settings"| ACC
+    Browser -->|"form POST auth"| AU
+    Browser -->|"fetch POST motion\nform POST create debate"| SC
+    Browser -->|"fetch POST turn / rewrite\nGET state poll · audio · feedback"| DC
+    Browser -->|"GET history · DELETE debate"| HC
+    Browser -->|"GET overview"| DBC
+    Browser -->|"GET/PATCH/DELETE settings"| ACC
 
-    AU --> DB
+    SC --> DRE
+    SC --> GRS
     DC --> DRE
     DC --> RA
-    DC --> GRS
     DC --> STS
-    DC --> GTS
-    DC --> ETS
-    SC --> GRS
+    DC --> GRS
+    DC -->|"dispatches"| GAT
+    GAT --> GRS
+    GAT -->|"dispatches"| STA
+    STA --> GTS
+    STA --> ETS
+
+    GRS --> DS
+    STS --> GSS
+    STS --> ESS
     DBC --> ST
-    DBC --> DB
 
     DC --> POL
     HC --> POL
-    SC --> POL
 
-    GRS -->|"REST HTTPS\nkey server-side only"| GroqAPI
-    GSS -->|"REST HTTPS\nkey server-side only"| GroqAPI
-    GTS -->|"REST HTTPS\nkey server-side only"| Gemini
-    ESS -->|"REST HTTPS\nkey server-side only"| ElevenLabs
+    GRS -->|"REST HTTPS\nserver-side key"| GroqAPI
+    GSS -->|"REST HTTPS\nserver-side key"| GroqAPI
+    ESS -->|"REST HTTPS\nserver-side key"| ElevenLabs
+    GTS -->|"REST HTTPS\nserver-side key"| Gemini
     ETS -->|"Python subprocess\nno API key"| EdgeTTS
 
-    DC --> DB
+    AU --> DB
     SC --> DB
+    DC --> DB
     HC --> DB
     DBC --> DB
     ACC --> DB
-    GSS --> DISK
-    ESS --> DISK
+    GAT --> DB
+    STA --> DB
+
+    DC --> DISK
     GTS --> DISK
     ETS --> DISK
-    DC --> DISK
 ```
 
 ### 2. Per-Turn Data Flow (Tournament Mode)
@@ -397,71 +355,89 @@ graph TD
 ```mermaid
 sequenceDiagram
     participant U as User Browser
-    participant A as Alpine.js
-    participant L as Laravel Controller
+    participant A as Alpine.js + Web Speech
+    participant DC as DebateController
+    participant STT as SpeechToTextService
+    participant Q as Queue Worker\n(GenerateAiTurn → SynthesizeTurnAudio)
     participant GROQ as Groq API
-    participant GEM as Gemini TTS
     participant EL as ElevenLabs API
+    participant GEM as Gemini TTS
     participant ETTS as Edge TTS
     participant DB as SQLite DB
-    participant DISK as Local Disk
+    participant DISK as Private Disk
 
     U->>A: tap Stop (mic)
-    A->>L: POST /debates/{id}/turns\n(audio blob + phase)
-    L->>DISK: save user audio (always)
+    A->>DC: POST /debates/{id}/turns\n(audio blob + phase)
+    DC->>DISK: save user WebM audio (always)
 
-    L->>GROQ: Whisper whisper-large-v3 STT (language-pinned)
-    alt STT ok (≥10 chars)
-        GROQ-->>L: user transcript
-    else STT fails or empty
-        L->>GROQ: Whisper whisper-large-v3-turbo STT
-        alt STT ok
-            GROQ-->>L: user transcript
-        else STT fails
-            L->>EL: ElevenLabs Scribe STT
-            alt STT ok
-                EL-->>L: user transcript
-            else STT fails
-                L->>L: Web Speech API fallback (browser)
+    DC->>STT: transcribe(audio, language)
+    STT->>GROQ: Whisper whisper-large-v3 (language-pinned)
+    alt whisper-large-v3 succeeds
+        GROQ-->>STT: transcript
+    else fails
+        STT->>GROQ: Whisper whisper-large-v3-turbo (language-pinned)
+        alt whisper-large-v3-turbo succeeds
+            GROQ-->>STT: transcript
+        else fails
+            STT->>EL: ElevenLabs Scribe STT (eng/ben)
+            alt Scribe succeeds
+                EL-->>STT: transcript
+            else all server STT fail
+                STT-->>DC: SpeechToTextUnavailableException
             end
         end
     end
 
-    alt STT ok path
-        L->>GROQ: generateDebateTurn\n(openai/gpt-oss-120b → qwen/qwen3.8-27b → openai/gpt-oss-20b)
-        GROQ-->>L: ai_text
+    alt server STT succeeded (≥ 2 chars)
+        DC->>DB: save user Turn
+    else all server STT failed
+        DC->>DB: save user Turn (empty transcript)
+        DC-->>A: JSON {requires_browser_fallback: true, user_turn_id}
+        A->>A: read Web Speech API result (language-pinned)
+        A->>DC: POST /debates/{id}/turns (transcript + turn_id)
+        DC->>DB: update user Turn transcript
     end
 
-    L->>GEM: Gemini gemini-3.8-flash-lite-tts TTS synthesize
+    DC->>Q: dispatch GenerateAiTurn
+    DC->>DB: advance phase if round complete
+    DC-->>A: JSON {user_transcript, ai_queued: true,\nround_complete, new_phase, ...}
+
+    Q->>GROQ: generateDebateTurn\n(openai/gpt-oss-120b → qwen/qwen3.8-27b → openai/gpt-oss-20b)
+    GROQ-->>Q: ai_text
+    Q->>DB: save AI Turn
+
+    Q->>GEM: gemini-3.8-flash-lite-tts synthesize
     alt Gemini TTS ok
-        GEM-->>L: audio (wav/mp3)
+        GEM-->>DISK: save WAV audio
     else Gemini TTS fails
-        L->>ETTS: Microsoft Edge TTS synthesize
+        Q->>ETTS: Microsoft Edge TTS synthesize
         alt Edge TTS ok
-            ETTS-->>L: mp3 audio
-        else Edge TTS fails
-            L->>L: text-only fallback
+            ETTS-->>DISK: save MP3 audio
+        else both TTS fail
+            Q->>DB: record audio_error (text-only fallback)
         end
     end
+    Q->>DB: update AI Turn (audio_path, audio_provider)
 
-    L->>DB: save user turn + ai turn
-    L->>DB: advance phase if round complete
-    L-->>A: JSON {user_transcript, ai_text,\nai_audio_url, round_complete, …}
-    A->>U: swap transcript HTML\nplay AI audio
+    loop every 2s until AI turn + audio/error ready
+        A->>DC: GET /debates/{id}/state
+        DC-->>A: JSON {ai_turn, audio_url, audio_error}
+    end
+    A->>U: render AI speech + play audio (or text-only)
 ```
 
 ### 3. Service Prompt Modes
 
 ```mermaid
 flowchart LR
-    GRS["GroqReasoningService\nGroq Chat Completions API"]
-    GTS["GeminiTtsService\ngenerativelanguage.googleapis.com"]
+    GRS["GroqReasoningService\nopenai/gpt-oss-120b\n→ qwen/qwen3.8-27b\n→ openai/gpt-oss-20b"]
+    GTS["GeminiTtsService\ngemini-3.8-flash-lite-tts\n(+ EdgeTtsService fallback)"]
 
-    A["A Motion Generation\nlanguage + category\n→ motion text"]
-    B["B Debate Turn\nsystem_prompt\n+ persona + register\n+ difficulty\n+ stage brief\n(phase + slot\n+ speech answered)\n+ full transcript\n→ ai_text"]
-    C["C Argument Rewrite\nslot-aware coaching prompt\n→ {rewritten_text,\nexplanation_bullets}"]
-    D["D Adjudication\nfull transcript + motion\n+ rubric instructions\n→ {matter_score,\nmanner_score, method_score,\ntotal_score, fallacies,\nfeedback_bullets, verdict}"]
-    TTS["TTS Text-to-Speech\nGemini TTS\n→ playable audio"]
+    A["A · Motion Generation\nlanguage + category\n→ motion text"]
+    B["B · Debate Turn\nsystem_prompt\n+ persona + register\n+ difficulty\n+ stage brief (phase + slot\n+ speech answered)\n+ full transcript\n→ ai_text"]
+    C["C · Argument Rewrite\nslot-aware coaching prompt\n→ {rewritten_text,\nexplanation_bullets}"]
+    D["D · Adjudication\nfull transcript + motion\n+ rubric instructions\n→ {matter_score, manner_score,\nmethod_score, total_score,\nfallacies, feedback_bullets, verdict}"]
+    TTS["TTS · Text-to-Speech\nGemini TTS → Edge TTS\n→ playable audio or text-only"]
 
     GRS --- A
     GRS --- B
@@ -469,77 +445,65 @@ flowchart LR
     GRS --- D
     GTS --- TTS
 
-    note1["All calls go through\nLaravel backend only.\nAPI key never exposed\nto the browser."]
+    note1["All API calls run server-side only.\nGroq, Gemini, and ElevenLabs keys\nnever leave the Laravel backend."]
 ```
 
 ### 4. Fallback Chain
 
 ```mermaid
 flowchart TD
-    subgraph STT["Speech-to-Text Fallback"]
-        S1["Groq Whisper\nwhisper-large-v3\nlanguage-pinned"]
-        S2{transcript\n≥10 chars?}
-        S3["Groq Whisper Fallback\nwhisper-large-v3-turbo"]
-        S3b{transcript\n≥10 chars?}
-        S4["ElevenLabs Scribe STT"]
-        S5["Web Speech API\nbrowser fallback"]
-        S6["Save empty turn\nshow friendly note\nAI still responds\nround continues"]
+    subgraph STT["Speech-to-Text Fallback (language retained at every step)"]
+        S1["Groq Whisper\nwhisper-large-v3"]
+        S2["Groq Whisper Fallback\nwhisper-large-v3-turbo"]
+        S3["ElevenLabs Scribe STT"]
+        S4["Browser Web Speech API\n(bn-BD / en-US)"]
+        S5["Audio saved on disk\nShow error toast\nUser can record again"]
+        SDONE["Transcript ≥ 2 chars\nUser turn saved → AI responds"]
 
-        S1 --> S2
-        S2 -->|yes| DONE1["STT success"]
-        S2 -->|no| S3
-        S3 --> S3b
-        S3b -->|yes| DONE1
-        S3b -->|no| S4
-        S4 -->|ok| DONE2["ElevenLabs STT success"]
+        S1 -->|ok| SDONE
+        S1 -->|fail or empty| S2
+        S2 -->|ok| SDONE
+        S2 -->|fail or empty| S3
+        S3 -->|ok| SDONE
+        S3 -->|fail or empty| S4
+        S4 -->|ok| SDONE
         S4 -->|fail| S5
-        S5 -->|ok| DONE3["Web Speech success"]
-        S5 -->|fail| S6
     end
 
     subgraph TTS["Text-to-Speech Fallback"]
         T1["Gemini TTS\ngemini-3.8-flash-lite-tts"]
-        T2{fail?}
-        T3["Microsoft Edge TTS\nedge-tts Python package"]
-        T4{fail?}
-        T5["Text-only fallback\nvisible notice\nAI text always shown"]
+        T2["Microsoft Edge TTS\nedge-tts Python package"]
+        T3["Text-only response\nVisible notice · AI text always shown"]
+        TDONE["Audio saved & played"]
 
-        T1 --> T2
-        T2 -->|no| DONE4["Gemini TTS audio"]
-        T2 -->|yes| T3
-        T3 --> T4
-        T4 -->|ok| DONE5["Edge TTS audio"]
-        T4 -->|fail| T5
+        T1 -->|ok| TDONE
+        T1 -->|fail| T2
+        T2 -->|ok| TDONE
+        T2 -->|fail| T3
     end
 
-    subgraph REASON["AI Reasoning Fallback"]
-        R1["openai/gpt-oss-120b"]
-        R2{fail?}
-        R3["qwen/qwen3.8-27b"]
-        R4{fail?}
-        R5["openai/gpt-oss-20b"]
-        R6{fail?}
-        R7["Graceful error\nall models exhausted"]
+    subgraph REASON["AI Reasoning Fallback (Turns, Rewrites, Adjudication)"]
+        R1["Groq: openai/gpt-oss-120b"]
+        R2["Groq: qwen/qwen3.8-27b"]
+        R3["Groq: openai/gpt-oss-20b"]
+        R4["Graceful error\nRound state preserved"]
+        RDONE["Reasoning success"]
 
-        R1 --> R2
-        R2 -->|no| DONE6["Reasoning success"]
-        R2 -->|yes| R3
-        R3 --> R4
-        R4 -->|no| DONE6
-        R4 -->|yes| R5
-        R5 --> R6
-        R6 -->|no| DONE6
-        R6 -->|yes| R7
+        R1 -->|ok| RDONE
+        R1 -->|fail| R2
+        R2 -->|ok| RDONE
+        R2 -->|fail| R3
+        R3 -->|ok| RDONE
+        R3 -->|fail| R4
     end
 
     subgraph MOT["Motion Generation Fallback"]
-        M1["Groq openai/gpt-oss-120b\ntext generation"]
-        M2{fail?}
-        M3["Random motion from\ncurated en/bn fallback lists"]
+        M1["Groq 3-model reasoning chain\n120b → qwen3.8-27b → 20b"]
+        M2["Random motion from\ncurated en/bn fallback lists"]
+        MDONE["Generated motion"]
 
-        M1 --> M2
-        M2 -->|ok| DONE7["Groq motion"]
-        M2 -->|fail| M3
+        M1 -->|ok| MDONE
+        M1 -->|all 3 fail| M2
     end
 ```
 
@@ -649,6 +613,12 @@ erDiagram
     turns      ||--o| turn_rewrites : "may have"
 ```
 
+All IDs are UUIDs (`HasUuids`) except `users` (auto-increment). All child tables use `ON DELETE CASCADE`.
+
+`debates.user_id` is nullable at the schema level so debates created before accounts existed are not lost — `SeedAccountSeeder` adopts those orphans and gives them an owner. Every debate created through the app today belongs to the signed-in account, and only its owner may open, play, adjudicate or delete it.
+
+`debates.ai_provider` records which Groq model produced the AI response; `debates.ai_error` holds any reasoning failure message. `turns.audio_provider` records which TTS service produced the audio (`gemini` or `edge_tts`); `turns.audio_error` holds any TTS failure message. The audio file name is stored in `turns.audio_path` — the file lives on the private disk and is streamed back through the ownership-checked audio endpoint.
+
 ### 6. Debate Round State Machine
 
 ```mermaid
@@ -695,6 +665,52 @@ stateDiagram-v2
     Adjudicated --> [*] : view feedback sheet
 ```
 
+---
+
+## Accounts & Access Control
+
+- **Register / Sign In / Sign Out** (`/register`, `/login`). Signing out sits in the navigation rail rather than behind an account menu — a menu holding one button was a click for nothing, and the destinations it used to repeat are listed directly above it.
+- **Four main pages, one click apart.** The nav keeps them permanently in reach for a signed-in account:
+
+  | Page | Route | What it holds |
+  |---|---|---|
+  | Overview | `/dashboard/overview` | Metric strip (debates, reports, average & best score), a score-trend chart, rubric averages (Matter / Manner / Method), reports by difficulty, and the four most recent debates |
+  | New Debate | `/dashboard/setup` | Language, motion, side, persona, difficulty and format for the next session |
+  | History | `/dashboard/history` | Every debate the account owns, with search and filters |
+  | Account Settings | `/dashboard/settings` | Profile, password, and account deletion |
+
+- **Overview page** (`/dashboard/overview`) — the landing page after sign-in, and a report rather than a launcher: the rail already carries the one action the product exists for. A brand-new account is never a blank screen: it gets a "Start Your First Debate" call to action. Nothing is shown twice: the four recent debates are the only list of sessions on the page, and an unscored session is labelled *In progress* rather than given a zero.
+- **Account settings** (`/dashboard/settings`) — profile, password, and account deletion only. The page states the account once (name, email, and when it was opened) and then the four things that can be changed about it. It deliberately carries **no statistics** (the overview already owns the full stat display).
+- **Seeded account** — `SeedAccountSeeder` creates the demo account (`SEED_ACCOUNT_*` in the environment).
+- Deleting an account cascades to every debate, round, turn, rewrite and adjudication it owns.
+
+---
+
+## Security Model
+
+The authorization rules are enforced in one place — `App\Policies\DebatePolicy` — so every route that touches a debate checks the same rule. Laravel resolves a policy method before a string gate of the same name, which is why `can:view,debate`, `can:participate,debate`, `can:adjudicate,debate`, `can:rewrite,debate` and `can:delete,debate` all land on the policy.
+
+| Ability | Rule |
+|---|---|
+| `view` | The owner only |
+| `participate` | The owner only |
+| `adjudicate` | The owner only |
+| `rewrite` | The owner only |
+| `delete` | The owner only |
+
+- **Public surface:** `/`, `/login`, `/register`, plus `/healthz` for monitors. Everything else redirects anonymous visitors to the sign-in screen, remembering the intended URL so a deep link survives sign-in. The protected set is `/dashboard/*`, `/debates/*` and every write endpoint behind them.
+- **Ownership (IDOR):** The policy is applied both as route middleware and again inside `DebateController` (defence in depth). A turn may only be rewritten through the debate it belongs to, so a turn from one debate cannot be reached through another debate's URL.
+- **Voice recordings are private:** User recordings and synthesised speech live on the *private* disk and are streamed back through `GET /debates/{debate}/audio/{file}`, which checks ownership. They are never served off the public disk, and the response is marked `Cache-Control: private` so a shared proxy cannot keep serving a recording after the owner signs out. The file name is reduced to a bare filename and matched against a strict pattern before it is read, so the endpoint cannot be used to traverse outside the audio directory.
+- **JSON endpoints answer JSON:** The `fetch()` endpoints (motion generation, turn submission, adjudication, rewrite) send `Accept: application/json`, so a validation failure comes back as a `422` JSON body with a field-error map instead of an HTML redirect page — the browser can then show the actual reason rather than a generic failure. Ordinary form posts (the debate setup form) keep the redirect-back-with-errors behaviour the Blade views rely on, and an anonymous `fetch()` gets a `401` JSON body rather than a redirect it cannot parse.
+- **Brute-force protection:** Five failed sign-ins lock an account for 15 minutes (counted per account, so one attacker cannot lock everyone out). A successful sign-in clears the counter. The route-level throttle is a backstop for the *spray* pattern: 12 attempts/min per address+IP and 20/min per IP.
+- **Rate limits:** Sign-in 12/min per account+IP and 20/min per IP; registration 5/min and 20/hour per IP; AI-backed endpoints 20/min and 300/hour per account, with a 60/min per-IP ceiling.
+- **Passwords:** At least 10 characters with upper case, lower case and a digit, enforced on registration *and* on password change. Email addresses are lower-cased and trimmed before validation, so `Ada@Example.com` and `ada@example.com` cannot become two accounts.
+- **Sessions & headers:** The session ID is regenerated on sign-in (no session fixation) and invalidated on sign-out; cookies are `HttpOnly` and `SameSite=Lax`, and `Secure` when `SESSION_SECURE_COOKIE=true` (set in `render.yaml` for the deployed environment). Every response carries `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy` and `Permissions-Policy` from `App\Http\Middleware\SecurityHeaders`. CSRF protection ships with Laravel's default `web` middleware group and is applied to every form and every `fetch` call.
+  > **No Content-Security-Policy.** The app loads Google Fonts and a CDN fallback for Alpine.js, and it uses inline Alpine.js expressions throughout. A strict CSP would need nonces threaded through every view, plus an explicit allowlist for the font and script origins. That is a larger change and is deliberately left out rather than half-done.
+- **Outbound calls:** TLS verification is on for every Groq, Gemini, and ElevenLabs request. The Docker image installs `ca-certificates` and runs `update-ca-certificates` so the certificate chain can be validated.
+
+---
+
 ## Tech Stack
 
 | Layer | Technology |
@@ -709,18 +725,20 @@ stateDiagram-v2
 | Audio | Browser `MediaRecorder` → WebM blob → server, stored on the private disk |
 | Deployment | Docker (nginx + php-fpm) on Render's free tier |
 
+---
+
 ## Requirements
 
 - **PHP:** `^8.3`
 - **Composer:** `^2.0`
 - **Node.js & npm:** `^18.0` or `^20.0`
 - **Database:** SQLite (with `pdo_sqlite` extension enabled)
-- **Browser:** Chromium-based browser (Google Chrome, Brave, Microsoft Edge) for HTML5 `MediaRecorder` audio capture.
-- **API Keys:**
-  - `GROQ_API_KEY` (Groq)
-  - `GEMINI_API_KEY` (Google AI Studio)
-  - `ELEVENLABS_API_KEY` (ElevenLabs)
+- **Python 3 + `edge-tts`:** Required for Microsoft Edge TTS fallback (`pip install edge-tts`)
+- **Browser:** Chromium-based browser (Google Chrome, Brave, Microsoft Edge) for HTML5 `MediaRecorder` audio capture
+- **API Keys:** `GROQ_API_KEY` (Groq), `GEMINI_API_KEY` (Google AI Studio), `ELEVENLABS_API_KEY` (ElevenLabs)
+
 - **Model configuration (optional — defaults shown):**
+
   | Variable | Default Model |
   |---|---|
   | `GROQ_REASONING_MODEL` | `openai/gpt-oss-120b` |
@@ -729,8 +747,10 @@ stateDiagram-v2
   | `GROQ_STT_MODEL` | `whisper-large-v3` |
   | `GROQ_STT_FALLBACK_MODEL` | `whisper-large-v3-turbo` |
   | `GEMINI_TTS_MODEL` | `gemini-3.8-flash-lite-tts` |
-  | `ELEVENLABS_STT_MODEL` | `scribe_v1` |
-- **Optional configuration:**
+  | `ELEVENLABS_STT_MODEL` | `scribe_v3` |
+
+- **Optional environment configuration:**
+
   | Variable | Purpose |
   |---|---|
   | `SEED_ACCOUNT_NAME` / `SEED_ACCOUNT_EMAIL` / `SEED_ACCOUNT_PASSWORD` | The seeded demo account. **Change the password before deploying publicly.** |
@@ -740,14 +760,7 @@ stateDiagram-v2
   | `.env.local.example` | Local development template; `composer setup` copies it to `.env` when needed. |
   | `.env.production.example` | Render production template; copy its values into Render environment variables. |
 
-## Deployment
-
-The app ships as a Docker image (nginx + php-fpm) and a `render.yaml` for Render.
-
-- The container installs `ca-certificates` so outbound HTTPS to Groq, Gemini, and ElevenLabs can be verified, and creates `storage/app/private/audio` with `750` permissions — the private disk holds every user's voice recording and is readable only by the web user.
-- The container also installs the `edge-tts` Python package for Microsoft Edge TTS fallback.
-- `render.yaml` sets `SESSION_SECURE_COOKIE=true` and `SESSION_SAME_SITE=lax` for the deployed environment.
-- The entrypoint runs migrations and seeds on boot, so a fresh deploy comes up with the personas, the rubric and the demo account already in place.
+---
 
 ## Local Setup
 
@@ -774,32 +787,53 @@ Open **http://localhost:8000**.
 
 > **Browser requirement:** Chromium-based browser (Chrome, Edge) for `MediaRecorder` mic support. Safari and Firefox prompt a graceful fallback message.
 
+---
+
+## Deployment
+
+The app ships as a Docker image (`nginx` + `php-fpm`) and a `render.yaml` for Render:
+- The container installs `ca-certificates` so outbound HTTPS to Groq, Gemini, and ElevenLabs can be verified, and creates `storage/app/private/audio` with `750` permissions — the private disk holds every user's voice recording and is readable only by the web user.
+- The container also installs the `edge-tts` Python package (`edge-tts>=7.2,<8`) for Microsoft Edge TTS fallback.
+- `render.yaml` sets `SESSION_SECURE_COOKIE=true` and `SESSION_SAME_SITE=lax` for the deployed environment.
+- The entrypoint runs migrations and seeds on boot, so a fresh deploy comes up with the personas, the rubric and the demo account already in place.
+
+---
+
 ## Testing
 
-283 tests (1051 assertions) across 16 suites run against an in-memory SQLite database and need no API keys — every third-party call is faked.
+All suites run against an in-memory SQLite database and need no API keys — every third-party HTTP call and process is faked:
 
 ```bash
 php artisan test
 ```
 
-| Suite | Tests | Covers |
-|---|---|---|
-| `AccountFeatureTest` | 48 | Registration, sign-in, sign-out, lockout, email normalisation, password policy, profile & account deletion |
-| `SecurityAuditTest` | 38 | The public surface, IDOR on every debate endpoint, audio privacy, path traversal, rate limits, security headers, JSON error shapes |
-| `ReportAnalysisTest` | 41 | The analysis engine: grade bands, criteria, findings, quotes, delivery, phases |
-| `ArenaPageTest` | 24 | Arena layout: panel switcher, mic dock, headings, scrolling, print stylesheet, keyboard operation, the instant speech render |
-| `HistoryPageTest` | 18 | Account-scoped history, format tabs, filters, sorting, the empty state |
-| `DashboardRenderTest` | 16 | Overview rendering, account-scoped statistics, the score plot, the nav rail |
-| `ReportPageTest` | 14 | The adjudication report: brief, scorecard, findings, ladders, the record section |
-| `DebateStageTest` | 14 | Who speaks when: the brief each side receives, the answering-speech rule, phase budgets |
-| `GeminiDebateTurnTest` | 13 | The turn prompt: register, persona, difficulty, role naming, move-type tags |
-| `LandingPageTest` | 12 | The public landing page |
-| `ScoreTrendTest` | 10 | The trend chart's geometry and edge cases |
-| `PersonaVoiceTest` | 9 | Per-language voice selection and the seeder's voice mapping |
-| `DebateAttributionBadgeTest` | 9 | Attribution appears once, in the podium, and names the voice in use |
-| `DebateWorkflowTest` | 7 | Debate creation, sparring mode, language rejection, the health check |
-| `RubricTest` | 6 | The shared rubric's bands and weights |
-| `DebateRoundEngineTest` | 4 | Phase order and the Closing reversal |
+| Suite | Covers |
+|---|---|
+| `AccountFeatureTest` | Registration, sign-in, sign-out, lockout, email normalisation, password policy, profile & account deletion |
+| `SecurityAuditTest` | The public surface, IDOR on every debate endpoint, audio privacy, path traversal, rate limits, security headers, JSON error shapes |
+| `ReportAnalysisTest` | The analysis engine: grade bands, criteria, findings, quotes, delivery, phases |
+| `ArenaPageTest` | Arena layout: panel switcher, mic dock, headings, scrolling, print stylesheet, keyboard operation, instant speech render |
+| `HistoryPageTest` | Account-scoped history, format tabs, filters, sorting, the empty state |
+| `DashboardRenderTest` | Overview rendering, account-scoped statistics, the score plot, the nav rail |
+| `ReportPageTest` | The adjudication report: brief, scorecard, findings, ladders, the record section |
+| `DebateStageTest` | Who speaks when: the brief each side receives, the answering-speech rule, phase budgets |
+| `GroqDebateTurnTest` | The turn prompt: register, persona, difficulty, role naming, move-type tags |
+| `GroqReasoningFallbackTest` | 3-model Groq reasoning fallback, streaming delta consumption, organization-wide rate-limit handling |
+| `SpeechToTextServiceTest` | STT chain: Groq Whisper `whisper-large-v3` → `whisper-large-v3-turbo` → ElevenLabs Scribe, language retention |
+| `GeminiTtsServiceTest` | Gemini TTS WAV synthesis, language voice selection, fallback eligibility |
+| `EdgeTtsServiceTest` | Edge TTS Bangla/English voice selection and failure handling |
+| `SynthesizeTurnAudioTest` | Async TTS job: Gemini → Edge TTS fallback and recoverable text-only `audio_error` |
+| `AiFirstFailureReportingTest` | Failed AI opening detection, error display, and retry UI |
+| `PhaseTimelineTest` | Phase timeline rendering and progression |
+| `NginxAudioRoutingTest` | Private audio routing configuration |
+| `LandingPageTest` | The public landing page |
+| `ScoreTrendTest` | The trend chart's geometry and edge cases |
+| `DebateAttributionBadgeTest` | Attribution appears once, in the podium, and names the stack in use |
+| `DebateWorkflowTest` | Debate creation, sparring mode, language rejection, the health check |
+| `RubricTest` | The shared rubric's bands and weights |
+| `DebateRoundEngineTest` | Phase order and the Closing reversal |
+
+---
 
 ## Project Structure
 
@@ -808,106 +842,95 @@ php artisan test
 ├── app/
 │   ├── Http/
 │   │   ├── Controllers/
-│   │   │   ├── DebateController.php       # Turn submission, rewrite, adjudication, feedback, transcript, private audio
-│   │   │   ├── SetupController.php        # Motion generation, debate creation
-│   │   │   ├── HistoryController.php      # Account history, delete
-│   │   │   ├── AuthController.php         # Register, login, logout, lockout, email normalisation
-│   │   │   ├── DashboardController.php    # Overview page: metric strip, score trend, rubric averages, difficulty split, recent debates
-│   │   │   ├── AccountController.php      # Account settings: profile, password, deletion
-│   │   │   └── HomeController.php         # Public landing page
+│   │   │   ├── DebateController.php          # Turn submission, state polling, rewrite, adjudication, feedback, transcript, private audio
+│   │   │   ├── SetupController.php           # Motion generation, debate creation
+│   │   │   ├── HistoryController.php         # Account history, delete
+│   │   │   ├── AuthController.php            # Register, login, logout, lockout, email normalisation
+│   │   │   ├── DashboardController.php       # Overview page: metric strip, score trend, rubric averages, difficulty split, recent debates
+│   │   │   ├── AccountController.php         # Account settings: profile, password, deletion
+│   │   │   └── HomeController.php            # Public landing page
 │   │   └── Middleware/
-│   │       └── SecurityHeaders.php        # X-Frame-Options, nosniff, referrer & permissions policies
+│   │       └── SecurityHeaders.php           # X-Frame-Options, nosniff, referrer & permissions policies
+│   ├── Jobs/
+│   │   ├── GenerateAiTurn.php                # Async AI turn generation via GroqReasoningService
+│   │   └── SynthesizeTurnAudio.php           # Async TTS synthesis via GeminiTtsService → EdgeTtsService
 │   ├── Policies/
-│   │   └── DebatePolicy.php              # Central per-debate ownership rules (view/participate/adjudicate/rewrite/delete)
+│   │   └── DebatePolicy.php                  # Central per-debate ownership rules (view/participate/adjudicate/rewrite/delete)
 │   ├── Support/
-│   │   ├── ReportAnalysis.php            # Report analysis engine: brief, grade ladder, criteria ladders, findings, delivery, phases
-│   │   └── ScoreTrend.php                # SVG score-trend chart geometry (plot, gridlines, point placement)
+│   │   ├── ReportAnalysis.php                # Report analysis engine: brief, grade ladder, criteria ladders, findings, delivery, phases
+│   │   └── ScoreTrend.php                    # SVG score-trend chart geometry (plot, gridlines, point placement)
 │   ├── Models/
-│   │   ├── Adjudication.php               # Adjudication report model
-│   │   ├── Debate.php                     # Debate session model & helpers (buildTranscript, aiSide)
-│   │   ├── Motion.php                     # Bilingual debate motion model
-│   │   ├── Persona.php                    # AI Opponent persona model & voice mapping
-│   │   ├── Round.php                      # Phase round container
-│   │   ├── Turn.php                       # Speech turn record (user/AI transcript + audio)
-│   │   ├── TurnRewrite.php                # Argument rewrite coaching record
-│   │   └── User.php                       # Account owner of debates (initials, debates)
+│   │   ├── Adjudication.php                  # Adjudication report model
+│   │   ├── Debate.php                        # Debate session model & helpers (buildTranscript, aiSide)
+│   │   ├── Motion.php                        # Bilingual debate motion model
+│   │   ├── Persona.php                       # AI Opponent persona model
+│   │   ├── Round.php                         # Phase round container
+│   │   ├── Turn.php                          # Speech turn record (user/AI transcript + audio)
+│   │   ├── TurnRewrite.php                   # Argument rewrite coaching record
+│   │   └── User.php                          # Account owner of debates (initials, debates)
 │   └── Services/
-│       ├── DebateRoundEngine.php          # 3-phase Parliamentary engine & Closing reversal logic
-│       ├── DebateStage.php                # Who speaks when: each side's brief, the answering-speech rule, phase budgets
-│       ├── GroqReasoningService.php       # Reasoning (3-model fallback): motion, debate turns, rewrites, adjudication
-│       ├── GroqSpeechToTextService.php    # STT via Groq Whisper (2-model fallback)
+│       ├── DebateRoundEngine.php             # 3-phase Parliamentary engine & Closing reversal logic
+│       ├── DebateStage.php                   # Who speaks when: each side's brief, the answering-speech rule, phase budgets
+│       ├── GroqReasoningService.php          # Reasoning (3-model fallback): motion, debate turns, rewrites, adjudication
+│       ├── GroqSpeechToTextService.php       # STT via Groq Whisper (2-model fallback)
 │       ├── ElevenLabsSpeechToTextService.php # STT fallback via ElevenLabs Scribe
-│       ├── SpeechToTextService.php        # STT orchestrator: Groq → ElevenLabs → Web Speech
-│       ├── GeminiTtsService.php           # TTS via Gemini
-│       └── EdgeTtsService.php             # TTS fallback via Microsoft Edge TTS
+│       ├── SpeechToTextService.php           # STT orchestrator: Groq → ElevenLabs → Web Speech
+│       ├── GeminiTtsService.php              # TTS via Gemini
+│       └── EdgeTtsService.php                # TTS fallback via Microsoft Edge TTS
 ├── config/
-│   └── debate.php                         # Phase durations, slot-aware word counts, the debate register, per-slot stage profiles, side labels, difficulty prompts, the shared rubric, seed account & model settings
+│   ├── debate.php                            # Phase durations, slot-aware word counts, debate register, stage profiles, side labels, difficulty prompts, shared rubric, seed account
+│   └── services.php                          # Groq, Gemini, ElevenLabs, and Edge TTS configuration & model defaults
 ├── database/
-│   ├── migrations/                        # SQLite schema definitions with CASCADE deletes
+│   ├── migrations/                           # SQLite schema definitions with CASCADE deletes
 │   ├── factories/
-│   │   └── UserFactory.php                # Account factory for tests
-│   └── seeders/                           # PersonaSeeder, TournamentModeSeeder & SeedAccountSeeder (seed demo session + account)
+│   │   └── UserFactory.php                   # Account factory for tests
+│   └── seeders/                              # PersonaSeeder, TournamentModeSeeder & SeedAccountSeeder
 ├── resources/
 │   └── views/
 │       ├── layouts/
-│       │   └── app.blade.php              # Main shell with dark glassmorphism layout, nav rail & Alpine toast
+│       │   └── app.blade.php                 # Main shell with dark glassmorphism layout, nav rail & Alpine toast
 │       ├── components/
-│       │   ├── app-nav.blade.php          # Workspace rail: new debate, navigation groups, sign-out
-│       │   ├── auth-shell.blade.php       # Shared frame for the credential screens
+│       │   ├── app-nav.blade.php             # Workspace rail: new debate, navigation groups, sign-out
+│       │   ├── auth-shell.blade.php          # Shared frame for the credential screens
 │       │   ├── auth-password-requirements.blade.php
-│       │   ├── demo-account.blade.php     # Seeded demo credentials helper
+│       │   ├── demo-account.blade.php        # Seeded demo credentials helper
 │       │   ├── form-password-field.blade.php
 │       │   ├── form-text-field.blade.php
-│       │   └── rewrite-panel.blade.php     # Mid-debate "Improve argument" card
+│       │   └── rewrite-panel.blade.php       # Mid-debate "Improve argument" card
 │       ├── auth/
-│       │   ├── login.blade.php            # Sign-in screen
-│       │   └── register.blade.php         # Registration screen
+│       │   ├── login.blade.php               # Sign-in screen
+│       │   └── register.blade.php            # Registration screen
 │       ├── errors/
-│       │   ├── 404.blade.php              # Not found
-│       │   ├── 419.blade.php              # Session expired
-│       │   ├── 500.blade.php              # Server error
-│       │   └── 503.blade.php              # Service unavailable
-│       ├── account.blade.php              # Account settings page (profile, password, account deletion)
-│       ├── dashboard.blade.php            # Overview page (metric strip, score trend, rubric averages, difficulty split, recent debates)
-│       ├── debate.blade.php               # Live arena view (panel switcher, mic dock, timer, live rewrite, transcript)
-│       ├── feedback.blade.php             # Adjudication report view (brief, ladders, findings, PDF export)
-│       ├── history.blade.php              # Session history view with format tabs, motion search, status filtering & sorting
-│       ├── home.blade.php                 # Landing page with hero, features & stats
-│       └── setup.blade.php                # 6-step debate session setup form
+│       │   ├── 404.blade.php                 # Not found
+│       │   ├── 419.blade.php                 # Session expired
+│       │   ├── 500.blade.php                 # Server error
+│       │   └── 503.blade.php                 # Service unavailable
+│       ├── account.blade.php                 # Account settings page (profile, password, account deletion)
+│       ├── dashboard.blade.php               # Overview page (metric strip, score trend, rubric averages, difficulty split, recent debates)
+│       ├── debate.blade.php                  # Live arena view (panel switcher, mic dock, timer, live rewrite, transcript)
+│       ├── feedback.blade.php                # Adjudication report view (brief, ladders, findings, PDF export)
+│       ├── history.blade.php                 # Session history view with format tabs, motion search, status filtering & sorting
+│       ├── home.blade.php                    # Landing page with hero, features & stats
+│       └── setup.blade.php                   # 6-step debate session setup form
 ├── routes/
-│   └── web.php                            # Application route definitions & health check endpoint
+│   └── web.php                               # Application route definitions & health check endpoint
 └── README.md
 ```
 
-## Data Model
-
-```
-motions          — text_en, text_bn, category, source (manual/generated)
-personas         — name, description, system_prompt
-users            — name, email (unique), password, remember_token, email_verified_at
-debates          — session_id, user_id (nullable), motion_id, user_side, persona_id, difficulty, mode, language, status, ai_provider, ai_error
-rounds           — debate_id, phase (opening/rebuttal/closing/null), phase_order
-turns            — round_id, speaker (user/ai), transcript, audio_path, audio_provider, audio_error, ai_move_type
-turn_rewrites    — turn_id, original_text, rewritten_text, explanation_bullets (JSON)
-adjudications    — debate_id, matter/manner/method/total scores, fallacies, feedback, verdict
-```
-
-All IDs are UUIDs (`HasUuids`) except `users` (auto-increment). All child tables use `ON DELETE CASCADE`.
-
-`debates.user_id` is nullable at the schema level so debates created before accounts existed are not lost — the `SeedAccountSeeder` adopts those orphans and gives them an owner. Every debate created through the app today belongs to the signed-in account, and only its owner may open, play, adjudicate or delete it.
-
-`debates.ai_provider` records which Groq model produced the AI response; `debates.ai_error` holds any reasoning failure message. `turns.audio_provider` records which TTS service produced the audio (`gemini` or `edge_tts`); `turns.audio_error` holds any TTS failure message. The audio file name is stored in `turns.audio_path` — the file lives on the private disk and is streamed back through the ownership-checked audio endpoint.
+---
 
 ## Known Limitations
 
 - The live site is hosted on Render's free tier and may take a while to load on the first request due to cold starts.
-
-- The live site depends on external AI providers (Groq, Gemini), which may be rate-limited or temporarily unavailable.
-
+- The live site depends on external AI providers (Groq, Gemini, ElevenLabs), which may be rate-limited or temporarily unavailable.
 - Voice input is limited to Chromium browsers (Chrome, Edge); Safari and Firefox prompt a graceful fallback message.
 
+---
+
 ## Author
+
 Developed by [Atia Farha](https://github.com/atia-farha).
 
 ## Licence
+
 Copyright (c) Atia Farha. All rights reserved. For more information, read [LICENSE](LICENSE).

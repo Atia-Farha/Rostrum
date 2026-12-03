@@ -67,7 +67,7 @@
             @include('components.app-nav')
         @else
             {{-- The landing page keeps the horizontal bar. --}}
-            <nav class="app-nav" aria-label="Primary" x-data="{ open: false }">
+            <nav class="app-nav" aria-label="Primary" x-data="{ open: false }" @keydown.escape.window="if (open) { open = false; $refs.navToggle?.focus(); }">
                 <a href="{{ route('home') }}" class="app-nav-brand">
                     <span class="app-nav-mark" aria-hidden="true"></span>
                     Rostrum
@@ -76,6 +76,7 @@
                 {{-- Mobile menu toggle (right side) --}}
                 <button type="button"
                         class="app-nav-toggle"
+                        x-ref="navToggle"
                         @click="open = !open"
                         :aria-expanded="open"
                         aria-label="Toggle navigation"
@@ -90,14 +91,14 @@
                 <span class="app-nav-divider" aria-hidden="true"></span>
 
                 {{-- Section links for the landing page (desktop centered) --}}
-                <div class="app-nav-links" id="app-nav-links" role="navigation" aria-label="Page sections">
+                <div class="app-nav-links" id="app-nav-links">
                     <a href="#features" class="app-nav-link">Features</a>
                     <a href="#how-it-works" class="app-nav-link">How It Works</a>
                     <a href="#scoring" class="app-nav-link">Scoring</a>
                 </div>
 
                 {{-- Single mobile drawer for both section links and auth actions --}}
-                <div class="app-nav-drawer" id="app-nav-drawer" x-show="open" x-transition aria-hidden="true" role="navigation" aria-label="Mobile menu">
+                <div class="app-nav-drawer" id="app-nav-drawer" x-show="open" x-cloak x-transition :aria-hidden="!open">
                     <a href="#features" class="app-nav-link" @click="open = false">Features</a>
                     <a href="#how-it-works" class="app-nav-link" @click="open = false">How It Works</a>
                     <a href="#scoring" class="app-nav-link" @click="open = false">Scoring</a>
@@ -168,17 +169,17 @@
                  x-transition:leave-end="opacity-0 translate-y-2">
                 <div style="display: flex; align-items: center; gap: 0.6rem;">
                     <template x-if="toast.type === 'success'">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                     </template>
                     <template x-if="toast.type === 'error'">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                     </template>
                     <template x-if="toast.type === 'info'">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                     </template>
                     <span x-text="toast.message" style="line-height: 1.4;"></span>
                 </div>
-                <button type="button" @click="remove(toast.id)" aria-label="Close notification" style="background: none; border: none; color: #5c7090; cursor: pointer; padding: 2px 4px; font-size: 1.2rem; line-height: 1; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">×</button>
+                <button type="button" @click="remove(toast.id)" aria-label="Close notification" style="background: none; border: none; color: #94a3b8; cursor: pointer; min-width: 24px; min-height: 24px; padding: 2px 4px; font-size: 1.2rem; line-height: 1; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">×</button>
             </div>
         </template>
     </div>
@@ -186,24 +187,30 @@
     {{-- Global Confirmation Modal --}}
     <div x-data="confirmModalSystem()"
          @confirm-action.window="open($event.detail)"
+         @keydown.escape.window="if (show) cancel()"
          x-show="show" x-cloak
          style="position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 10000 !important; margin: 0 !important; padding: 0 !important; pointer-events: auto !important;">
-        <div x-show="show" x-transition.opacity @click="cancel()" style="position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; background: rgba(5, 7, 13, 0.8) !important; backdrop-filter: blur(4px) !important; z-index: 10001 !important;"></div>
+        <div x-show="show" x-transition.opacity @click="cancel()" aria-hidden="true" style="position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; background: rgba(5, 7, 13, 0.8) !important; backdrop-filter: blur(4px) !important; z-index: 10001 !important;"></div>
         <div x-show="show"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="confirm-modal-title"
+             aria-describedby="confirm-modal-message"
+             @keydown.tab="trapFocus($event)"
              x-transition:enter="transition ease-out duration-500"
              x-transition:enter-start="opacity-0 scale-95"
              x-transition:enter-end="opacity-100 scale-100"
              style="position: fixed !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) !important; width: calc(100% - 2.5rem) !important; max-width: 420px !important; background: #0a0d16 !important; border: 1px solid #1e2535 !important; border-radius: 8px !important; padding: 1.5rem !important; box-shadow: 0 20px 40px rgba(0,0,0,0.7) !important; z-index: 10002 !important;">
             <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
-                <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); display: flex; align-items: center; justify-content: center; color: #f87171; flex-shrink: 0;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                <div aria-hidden="true" style="width: 36px; height: 36px; border-radius: 8px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); display: flex; align-items: center; justify-content: center; color: #f87171; flex-shrink: 0;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                 </div>
-                <h3 x-text="title" style="font-size: 1.05rem; font-weight: 700; color: #f0f4ff; margin: 0;"></h3>
+                <h2 id="confirm-modal-title" x-text="title" style="font-size: 1.05rem; font-weight: 700; color: #f0f4ff; margin: 0;"></h2>
             </div>
-            <p x-text="message" style="font-size: 0.85rem; color: #8099be; line-height: 1.55; margin-bottom: 1.5rem;"></p>
+            <p id="confirm-modal-message" x-text="message" style="font-size: 0.85rem; color: #8099be; line-height: 1.55; margin-bottom: 1.5rem;"></p>
             <div style="display: flex; justify-content: flex-end; gap: 0.6rem;">
-                <button type="button" @click="cancel()" class="surf-btn surf-btn-secondary surf-btn-sm">Cancel</button>
-                <button type="button" @click="confirm()" class="surf-btn surf-btn-danger surf-btn-sm" x-text="confirmText"></button>
+                <button type="button" x-ref="cancelBtn" @click="cancel()" class="surf-btn surf-btn-secondary surf-btn-sm">Cancel</button>
+                <button type="button" x-ref="confirmBtn" @click="confirm()" class="surf-btn surf-btn-danger surf-btn-sm" x-text="confirmText"></button>
             </div>
         </div>
     </div>
@@ -235,6 +242,7 @@
                 message: 'Are you sure?',
                 confirmText: 'Confirm',
                 onConfirm: null,
+                previousFocus: null,
                 init() {
                     this.$watch('show', (val) => {
                         if (val) {
@@ -245,20 +253,42 @@
                     });
                 },
                 open(detail) {
+                    this.previousFocus = document.activeElement;
                     this.title = detail.title || 'Confirm Action';
                     this.message = detail.message || 'Are you sure you want to proceed?';
                     this.confirmText = detail.confirmText || 'Confirm';
                     this.onConfirm = detail.onConfirm || null;
                     this.show = true;
+                    this.$nextTick(() => this.$refs.cancelBtn?.focus());
+                },
+                trapFocus(e) {
+                    const focusable = [this.$refs.cancelBtn, this.$refs.confirmBtn].filter(Boolean);
+                    if (focusable.length < 2) return;
+                    const first = focusable[0];
+                    const last = focusable[focusable.length - 1];
+                    if (e.shiftKey && document.activeElement === first) {
+                        e.preventDefault();
+                        last.focus();
+                    } else if (!e.shiftKey && document.activeElement === last) {
+                        e.preventDefault();
+                        first.focus();
+                    }
+                },
+                restoreFocus() {
+                    const prev = this.previousFocus;
+                    this.previousFocus = null;
+                    this.$nextTick(() => prev?.focus?.());
                 },
                 confirm() {
                     if (typeof this.onConfirm === 'function') {
                         this.onConfirm();
                     }
                     this.show = false;
+                    this.restoreFocus();
                 },
                 cancel() {
                     this.show = false;
+                    this.restoreFocus();
                 }
             };
         }

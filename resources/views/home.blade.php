@@ -107,8 +107,8 @@
         <div class="landing-bento">
             {{-- Card 1: Adaptive AI Opponents (span 7 on md+) --}}
             <div class="landing-bento-card landing-bento-card--seven">
-                <div class="landing-bento-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <div class="landing-bento-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 </div>
                 <h3 class="landing-bento-title">3 AI Personas &amp; 4 Difficulty Levels</h3>
                 <p class="landing-bento-desc">Face Calm Logician, Aggressive Cross-Examiner, or Devil's Advocate — each calibrated to difficulty tiers from Beginner to World Champion.</p>
@@ -123,8 +123,8 @@
 
             {{-- Card 2: Argument Rewrite Assistant (span 5 on md+) --}}
             <div class="landing-bento-card landing-bento-card--five">
-                <div class="landing-bento-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                <div class="landing-bento-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                 </div>
                 <h3 class="landing-bento-title">Live Argument Rewriting</h3>
                 <p class="landing-bento-desc">Refine your speeches mid-debate with phase-aware Groq rewrites that show live before/after comparisons and coaching tips.</p>
@@ -132,8 +132,8 @@
 
             {{-- Card 3: Championship Adjudication (span 4 on md+) --}}
             <div class="landing-bento-card landing-bento-card--third">
-                <div class="landing-bento-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <div class="landing-bento-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                 </div>
                 <h3 class="landing-bento-title">Formal Adjudication</h3>
                 <p class="landing-bento-desc">Receive 100-point rubric reports scored on Matter (/40), Manner (/30), and Method (/30) with logical fallacy detection.</p>
@@ -141,8 +141,8 @@
 
             {{-- Card 4: English & Bangla Modes (span 4 on md+) --}}
             <div class="landing-bento-card landing-bento-card--third">
-                <div class="landing-bento-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <div class="landing-bento-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
                 </div>
                 <h3 class="landing-bento-title">English &amp; Bangla Parity</h3>
                 <p class="landing-bento-desc">Full end-to-end support for English and Bangla modes — motions, spoken opponent audio, rewrites, and feedback sheets.</p>
@@ -150,8 +150,8 @@
 
             {{-- Card 5: Tournament & Sparring Formats (span 4 on md+) --}}
             <div class="landing-bento-card landing-bento-card--third">
-                <div class="landing-bento-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+                <div class="landing-bento-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
                 </div>
                 <h3 class="landing-bento-title">Tournament &amp; Sparring</h3>
                 <p class="landing-bento-desc">Practice in structured 3-phase Tournament mode (Opening, Rebuttal, Closing) or conversational Sparring mode.</p>
@@ -296,7 +296,7 @@
         {{-- Legal bar. --}}
         <div class="landing-container landing-footer-bar">
             <p class="landing-footer-legal">
-                &copy; {{ date('Y') }} <a href="https://github.com/Atia-Farha" target="_blank">Atia Farha</a>. All rights reserved.
+                &copy; {{ date('Y') }} <a href="https://github.com/Atia-Farha" target="_blank" rel="noopener noreferrer">Atia Farha</a>. All rights reserved.
             </p>
         </div>
     </footer>

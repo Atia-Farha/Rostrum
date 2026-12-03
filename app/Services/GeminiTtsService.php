@@ -46,7 +46,7 @@ class GeminiTtsService
         if ($response->failed()) {
             throw new TtsProviderException(
                 'Gemini TTS request failed with status '.$response->status().'.',
-                in_array($response->status(), [408, 429, 500, 502, 503, 504], true),
+                true,
             );
         }
 
@@ -87,7 +87,7 @@ class GeminiTtsService
     {
         $value = trim((string) config($key));
         if ($value === '') {
-            throw new \LogicException("Missing required TTS configuration: {$key}.");
+            throw new TtsProviderException("Missing required TTS configuration: {$key}.", true);
         }
 
         return $value;

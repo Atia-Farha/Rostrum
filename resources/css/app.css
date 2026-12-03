@@ -46,7 +46,7 @@
 
         --color-text: #f8fafc;
         --color-text-muted: #94a3b8;
-        --color-text-dim: #64748b;
+        --color-text-dim: #7c8ba1;
 
         --radius-sm: 2px;
         --radius: 3px;
@@ -494,10 +494,27 @@
         }
     }
 
-    /* ---- Accessibility: visible focus + skip link ---- */
+    /* ---- Accessibility: visible focus, scroll clearance, reduced motion & skip link ---- */
     :focus-visible {
         outline: 2px solid #818cf8;
         outline-offset: 2px;
+    }
+
+    :focus,
+    :target {
+        scroll-margin-top: 80px;
+        scroll-margin-bottom: 80px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
     }
 
     /* ---- Alpine: hide x-cloak elements until initialized ----
@@ -1578,10 +1595,16 @@
         padding: 0;
         display: flex;
         flex-direction: column;
-        gap: 0.6rem;
+        gap: 0;
     }
 
     .landing-footer-list a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        min-width: 48px;
+        padding: 0.5rem 0.25rem;
+        margin-left: -0.25rem;
         font-size: 0.83rem;
         color: var(--color-text-muted);
         text-decoration: none;
@@ -1596,9 +1619,14 @@
     /* The sign-out action is a button, not a link, so it has to be styled
        to match the links around it rather than like a control. */
     .landing-footer-link-button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        min-width: 48px;
         background: none;
         border: none;
-        padding: 0;
+        padding: 0.5rem 0.25rem;
+        margin-left: -0.25rem;
         font-family: inherit;
         font-size: 0.83rem;
         color: var(--color-text-muted);
@@ -1630,6 +1658,14 @@
         font-size: 0.74rem;
         line-height: 1.6;
         color: var(--color-text-dim);
+    }
+
+    .landing-footer-legal a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        min-width: 48px;
+        padding: 0 0.25rem;
     }
 
     .landing-footer-tech strong {
@@ -1767,7 +1803,7 @@
     }
 
     .form-input.has-trailing {
-        padding-right: 2.75rem;
+        padding-right: 3.1rem;
     }
 
     .form-input[aria-invalid="true"] {
@@ -1781,12 +1817,12 @@
     /* Show / hide password toggle. */
     .form-reveal {
         position: absolute;
-        right: 0.35rem;
+        right: 0;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 2rem;
-        height: 2rem;
+        width: 3rem;
+        height: 3rem;
         background: transparent;
         border: none;
         border-radius: var(--radius);
@@ -2318,10 +2354,14 @@
     .auth-home-link-top {
         display: none;
         position: absolute;
-        top: 2.5rem;
-        right: 3.25rem;
+        top: 1.75rem;
+        right: 2.5rem;
         align-items: center;
+        justify-content: center;
         gap: 0.5rem;
+        min-height: 48px;
+        min-width: 48px;
+        padding: 0 0.75rem;
         font-size: 0.9rem;
         font-weight: 600;
         letter-spacing: 0.03em;
@@ -2425,6 +2465,7 @@
         display: inline-flex;
         align-items: center;
         gap: 0.55rem;
+        min-height: 48px;
         font-size: 0.8rem;
         color: var(--auth-muted);
         cursor: pointer;
@@ -2434,39 +2475,51 @@
     .auth-check input[type="checkbox"] {
         appearance: none;
         -webkit-appearance: none;
-        width: 16px;
-        height: 16px;
-        margin: 0;
+        position: relative;
+        width: 48px;
+        height: 48px;
+        margin: -16px -10px -16px -16px;
         flex-shrink: 0;
-        border: 1px solid var(--form-border-hover);
-        border-radius: 3px;
-        background: var(--auth-surface-2);
+        border: none;
+        background: transparent;
         cursor: pointer;
         display: inline-grid;
         place-content: center;
-        transition: background-color 0.5s ease, border-color 0.5s ease;
     }
 
     .auth-check input[type="checkbox"]::before {
         content: "";
+        width: 16px;
+        height: 16px;
+        border: 1px solid var(--form-border-hover);
+        border-radius: 3px;
+        background: var(--auth-surface-2);
+        transition: background-color 0.5s ease, border-color 0.5s ease;
+    }
+
+    .auth-check input[type="checkbox"]::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
         width: 9px;
         height: 9px;
-        transform: scale(0);
+        transform: translate(-50%, -50%) scale(0);
         transition: transform 0.5s ease;
         clip-path: polygon(14% 44%, 0 65%, 40% 100%, 100% 16%, 84% 0%, 38% 66%);
         background: #fff;
     }
 
-    .auth-check input[type="checkbox"]:checked {
+    .auth-check input[type="checkbox"]:checked::before {
         background: var(--auth-accent);
         border-color: var(--auth-accent);
     }
 
-    .auth-check input[type="checkbox"]:checked::before {
-        transform: scale(1);
+    .auth-check input[type="checkbox"]:checked::after {
+        transform: translate(-50%, -50%) scale(1);
     }
 
-    .auth-check:hover input[type="checkbox"] {
+    .auth-check:hover input[type="checkbox"]::before {
         border-color: var(--auth-accent-hi);
     }
 
@@ -2526,6 +2579,11 @@
     }
 
     .auth-alt a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        min-width: 48px;
+        padding: 0 0.25rem;
         color: var(--auth-accent-hi);
         font-weight: 600;
         text-decoration: none;
@@ -2562,7 +2620,8 @@
         display: flex;
         align-items: center;
         gap: 0.55rem;
-        padding: 0.7rem 0.9rem;
+        min-height: 48px;
+        padding: 0.75rem 0.9rem;
         cursor: pointer;
         list-style: none;
         user-select: none;
@@ -2675,7 +2734,8 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-width: 3.25rem;
+        min-width: 48px;
+        min-height: 48px;
         background: transparent;
         border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: var(--radius-sm);
@@ -2685,7 +2745,7 @@
         font-weight: 600;
         letter-spacing: 0.04em;
         text-transform: uppercase;
-        padding: 0.22rem 0.45rem;
+        padding: 0.5rem 0.75rem;
         cursor: pointer;
         transition: color 0.5s ease, border-color 0.5s ease, background-color 0.5s ease;
     }
@@ -2716,6 +2776,7 @@
         justify-content: center;
         gap: 0.4rem;
         width: 100%;
+        min-height: 48px;
         margin-top: 0.75rem;
         background: rgba(99, 102, 241, 0.12);
         border: 1px solid rgba(129, 140, 248, 0.4);
@@ -2723,7 +2784,7 @@
         color: #c7d2fe;
         font-size: 0.78rem;
         font-weight: 600;
-        padding: 0.5rem 1rem;
+        padding: 0.65rem 1rem;
         text-decoration: none;
         transition: background-color 0.5s ease, border-color 0.5s ease, color 0.5s ease;
     }
@@ -2744,6 +2805,7 @@
         justify-content: center;
         gap: 0.4rem;
         width: 100%;
+        min-height: 48px;
         margin-top: 0.75rem;
         background: transparent;
         border: 1px solid rgba(255, 255, 255, 0.12);
@@ -2752,7 +2814,7 @@
         font-family: inherit;
         font-size: 0.78rem;
         font-weight: 600;
-        padding: 0.5rem 1rem;
+        padding: 0.65rem 1rem;
         cursor: pointer;
         transition: background-color 0.5s ease, border-color 0.5s ease, color 0.5s ease;
     }
@@ -3030,6 +3092,8 @@
         align-items: center;
         gap: 0.55rem;
         flex-shrink: 0;
+        min-height: 48px;
+        padding: 0 0.25rem;
         font-size: 0.95rem;
         font-weight: 800;
         letter-spacing: 0.08em;
@@ -3073,8 +3137,8 @@
         display: inline-flex;
         align-items: center;
         gap: 0.45rem;
-        height: 34px;
-        padding: 0 0.7rem;
+        min-height: 48px;
+        padding: 0 0.85rem;
         border-radius: var(--radius);
         font-size: 0.8rem;
         font-weight: 600;
@@ -3101,9 +3165,9 @@
     .app-nav-link.is-active::after {
         content: "";
         position: absolute;
-        left: 0.7rem;
-        right: 0.7rem;
-        bottom: -13px;
+        left: 0.85rem;
+        right: 0.85rem;
+        bottom: -6px;
         height: 2px;
         background: var(--color-accent);
         border-radius: 1px;
@@ -3984,6 +4048,12 @@
     .surf-btn-sm {
         padding: 0.32rem 0.65rem;
         font-size: 0.73rem;
+    }
+
+    .app-nav .surf-btn-sm,
+    .app-nav-drawer-actions .surf-btn-sm {
+        min-height: 48px;
+        padding: 0.65rem 1rem;
     }
 
     .surf-btn-lg {
@@ -5796,7 +5866,8 @@
         }
 
         .app-nav-drawer .app-nav-link {
-            padding: 0.6rem 0.7rem;
+            min-height: 48px;
+            padding: 0.75rem 0.85rem;
             border-radius: var(--radius-sm);
         }
 

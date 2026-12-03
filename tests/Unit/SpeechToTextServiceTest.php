@@ -71,4 +71,28 @@ final class SpeechToTextServiceTest extends TestCase
         $this->assertSame('English speech', $result->text);
         $this->assertSame('elevenlabs', $result->provider);
     }
+
+    public function test_it_falls_back_to_elevenlabs_when_groq_is_unconfigured_or_returns_http_error(): void
+    {
+        config()->set('services.groq.key', '');
+        config()->set('services.groq.stt.models', ['whisper-large-v3', 'whisper-large-v3-turbo']);
+        config()->set('services.elevenlabs.key', 'el-key');
+        config()->set('services.elevenlabs.stt.model', 'scribe_v3');
+
+        Http::fake([
+            'api.elevenlabs.io/*' => Http::response(['text' => 'বাংলা বক্তব্য']),
+        ]);
+
+        $audioPath = tempnam(sys_get_temp_dir(), 'stt-');
+        file_put_contents($audioPath, 'audio');
+
+        try {
+            $result = app(SpeechToTextService::class)->transcribe($audioPath, 'bn');
+        } finally {
+            @unlink($audioPath);
+        }
+
+        $this->assertSame('বাংলা বক্তব্য', $result->text);
+        $this->assertSame('elevenlabs', $result->provider);
+    }
 }

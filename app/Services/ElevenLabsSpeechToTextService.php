@@ -20,7 +20,7 @@ class ElevenLabsSpeechToTextService
         $apiKey = trim((string) config('services.elevenlabs.key'));
         $model = trim((string) config('services.elevenlabs.stt.model'));
         if ($apiKey === '' || $model === '') {
-            throw new SpeechToTextProviderException('ElevenLabs speech-to-text is not configured.', false);
+            throw new SpeechToTextProviderException('ElevenLabs speech-to-text is not configured.', true);
         }
 
         $stream = fopen($audioFilePath, 'r');
@@ -45,13 +45,12 @@ class ElevenLabsSpeechToTextService
         }
 
         if ($response->failed()) {
-            $retryable = $response->status() === 408 || $response->status() === 429 || $response->serverError();
-            throw new SpeechToTextProviderException('ElevenLabs speech-to-text failed.', $retryable);
+            throw new SpeechToTextProviderException('ElevenLabs speech-to-text failed.', true);
         }
 
         $text = trim((string) $response->json('text', ''));
         if ($text === '') {
-            throw new SpeechToTextProviderException('ElevenLabs returned an empty transcription.', false);
+            throw new SpeechToTextProviderException('ElevenLabs returned an empty transcription.', true);
         }
 
         return $text;

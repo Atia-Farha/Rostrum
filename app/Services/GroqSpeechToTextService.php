@@ -15,7 +15,7 @@ class GroqSpeechToTextService
     {
         $apiKey = trim((string) config('services.groq.key'));
         if ($apiKey === '' || trim($model) === '') {
-            throw new SpeechToTextProviderException('Groq speech-to-text is not configured.', false);
+            throw new SpeechToTextProviderException('Groq speech-to-text is not configured.', true);
         }
 
         $stream = fopen($audioFilePath, 'r');
@@ -39,13 +39,12 @@ class GroqSpeechToTextService
         }
 
         if ($response->failed()) {
-            $retryable = $response->status() === 408 || $response->status() === 429 || $response->serverError();
-            throw new SpeechToTextProviderException('Groq speech-to-text failed.', $retryable);
+            throw new SpeechToTextProviderException('Groq speech-to-text failed.', true);
         }
 
         $text = trim((string) $response->json('text', ''));
         if ($text === '') {
-            throw new SpeechToTextProviderException('Groq returned an empty transcription.', false);
+            throw new SpeechToTextProviderException('Groq returned an empty transcription.', true);
         }
 
         return $text;

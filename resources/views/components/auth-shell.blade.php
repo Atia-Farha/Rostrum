@@ -24,15 +24,6 @@
 
 <div class="auth-shell">
 
-    {{-- ── Top-right home link (desktop only) ── --}}
-    <a href="{{ route('home') }}" class="auth-home-link-top" aria-label="Go to home">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="19" y1="12" x2="5" y2="12"/>
-            <polyline points="12 19 5 12 12 5"/>
-        </svg>
-        <span>Home</span>
-    </a>
-
     {{-- ── Brand rail (desktop only) ── --}}
     {{-- The rail itself is NOT aria-hidden: the wordmark at its top is a real
          link back to the landing page, and there is no site nav on these
@@ -75,6 +66,15 @@
             </ul>
         </div>
     </aside>
+
+    {{-- ── Top-right home link (desktop only) ── --}}
+    <a href="{{ route('home') }}" class="auth-home-link-top" aria-label="Go to home">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+        </svg>
+        <span>Home</span>
+    </a>
 
     {{-- ── Form column ──
          This is a <section>, not a <main>: the layout already wraps the page
