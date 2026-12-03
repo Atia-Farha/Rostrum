@@ -72,7 +72,7 @@ The same panel is on the live sign-in screen under **"Try the demo account"**, w
 
 ## Presentation Video
 
-[▶ Watch the Presentation Video (2m 25s)](docs/presentation.mp4)
+[▶ Watch the Presentation Video (2m 25s)](https://github.com/user-attachments/assets/8ee5af17-8725-400a-b01a-e44e70c0bb68)
 
 A narrated walkthrough covering the problem, intended users, AI fallback architecture, live bilingual setup, voice arena, mid-debate argument rewriting, 100-point adjudication report, and known limitations.
 
