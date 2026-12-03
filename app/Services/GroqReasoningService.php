@@ -267,9 +267,13 @@ class GroqReasoningService
             $sections[] = $arc;
         }
 
+        $closingNote = ($stage['phase'] ?? '') === 'closing'
+            ? ' Do NOT repeat or paraphrase your earlier Rebuttal speech, and do NOT open with "First... Second..." ("প্রথমত... দ্বিতীয়ত...") — step back and weigh the core clash of the round.'
+            : '';
+
         $sections[] = "DELIVER YOUR SPEECH NOW. {$stage['word_count']} words, in {$lang}. "
             .'Speak it — no headings, no bullet points, no markdown, no stage directions. '
-            .'Output only the speech itself, nothing before or after it.';
+            .'Output only the speech itself, nothing before or after it.'.$closingNote;
 
         return implode("\n\n", $sections);
     }

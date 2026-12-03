@@ -142,9 +142,9 @@ return [
         ],
         'closing.first' => [
             'role' => 'Closing Speech',
-            'job' => 'This is the Opposition\'s closing reply speech. Answer that rebuttal by stepping back from point-by-point lists and synthesizing the debate into 1-2 overarching clashes (e.g. practical harm reduction vs. counterproductive prohibition). Contrast what your side\'s case achieves with what the Government has failed to justify, and frame the decisive real-world trade-off. Do not declare a winner, do not wrap up as if the round is already over ("our side has demonstrated..."), and do not weigh the whole round as a judge — The Government delivers the final word after you.',
+            'job' => 'This is the Opposition\'s closing reply speech. Answer that rebuttal by stepping back from your earlier rebuttal and framing the round around 1-2 overarching clashes (e.g. practical harm reduction vs. counterproductive prohibition). Contrast the real-world stakes of both sides without re-delivering your rebuttal. Do not declare a winner, do not wrap up as if the round is already over ("our side has demonstrated..."), and do not weigh the whole round as a judge — The Government delivers the final word after you.',
             'constraints' => [
-                'Do NOT use a "First... Second... Third..." point list like a rebuttal. Synthesize into 1-2 big-picture clashes.',
+                'NEVER start with "First..." / "Second..." (or "প্রথমত..." / "দ্বিতীয়ত...") and NEVER repeat or paraphrase your own Rebuttal speech. Open directly on the core trade-off of the debate.',
                 'Argue your side\'s case with conviction — never sound like a judge or tutor, and do not end with rhetorical quiz questions ("so tell them why...").',
                 'Never claim the outcome. Do not announce a verdict, write that your side won, or say that your side "has demonstrated/proven" the case; The Government delivers the final word.',
                 'No new arguments, no new evidence, no new examples.',
@@ -152,10 +152,10 @@ return [
         ],
         'closing.second' => [
             'role' => 'Final Reply',
-            'job' => 'This is the Government\'s final reply speech, and you have the last word of the round. Weigh briefly — do not re-run the whole debate — then answer the Opposition\'s closing directly, defeat the strongest claim in it, and end the debate: say what the round was about, which side answered the clash better and why, and stop. You are the only speaker in this round who may declare the outcome, so declare it plainly and in your own voice — "our side prevailed" or "the Opposition carried the round", never "the Government won".',
+            'job' => 'This is the Government\'s final reply speech, and you have the last word of the round. Do NOT repeat your earlier rebuttal — step back, directly defeat the central trade-off in the Opposition\'s closing, weigh why your side\'s real-world impact outweighs theirs, and end the debate: say what the round came down to, why your side answered it better, and stop. You are the only speaker in this round who may declare the outcome, so declare it plainly and in your own voice — "our side prevailed" or "the Opposition carried the round", never "the Government won".',
             'constraints' => [
-                'Keep the weighing short. The fight is with their closing speech, not with the whole round again.',
-                'Answer their closing point by point and defeat their strongest claim in it.',
+                'NEVER start with "First..." / "Second..." (or "প্রথমত..." / "দ্বিতীয়ত...") and NEVER repeat your earlier rebuttal. Synthesize the decisive clash in plain, spoken prose.',
+                'Defeat the strongest claim in their closing speech and weigh why your side\'s impact matters more.',
                 'You have the last word — end the debate in one or two sentences, decisively.',
                 'Declare the outcome once, in your own voice. Do not congratulate yourself in the third person and do not congratulate your opponent.',
                 'No new arguments.',
