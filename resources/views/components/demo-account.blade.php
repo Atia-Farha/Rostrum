@@ -70,7 +70,7 @@
 
             @if ($showFillButton)
                 {{-- One click puts both credentials in the form, so the person
-                     only has to press Sign In. The confirmation is a live
+                     only has to press Sign in. The confirmation is a live
                      region, so a screen reader announces it too. --}}
                 <button type="button"
                         class="auth-demo-fill"
@@ -174,7 +174,7 @@
                     setTimeout(() => { this.filled = false; }, 2500);
 
                     // Put the cursor in the password field, so the next thing
-                    // the person does is press Sign In.
+                    // the person does is press Sign in.
                     const field = document.getElementById('password');
                     if (field) field.focus();
                 },

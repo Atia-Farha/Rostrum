@@ -367,7 +367,7 @@ class AccountFeatureTest extends TestCase
         $response->assertDontSee(route('debates.feedback', $seedDebate->id), false);
 
         // And the page says so, rather than showing an empty table.
-        $response->assertSee('No sessions on record');
+        $response->assertSee('No tournament sessions yet');
     }
 
     public function test_dashboard_lists_an_unfinished_debate_in_the_recent_table(): void

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DebateMode;
 use App\Models\Debate;
 use App\Models\Round;
 
@@ -67,12 +68,36 @@ class DebateRoundEngine
     }
 
     /**
+     * Count turns in a round without issuing a query when already loaded.
+     */
+    private function roundTurnCount(Round $round): int
+    {
+        if (isset($round->turns_count)) {
+            return (int) $round->turns_count;
+        }
+
+        if ($round->relationLoaded('turns')) {
+            return $round->turns->count();
+        }
+
+        return $round->turns()->count();
+    }
+
+    /**
+     * Whether a debate is in Sparring Mode.
+     */
+    private function isSparringDebate(?Debate $debate): bool
+    {
+        return $debate?->mode === DebateMode::Sparring || $debate?->mode === 'sparring';
+    }
+
+    /**
      * Determine whether the user or the AI should speak next within the current round.
      * Returns 'user' or 'ai'.
      */
     public function nextSpeaker(Debate $debate, Round $round): string
     {
-        $turnCount = $round->turns()->count();
+        $turnCount = $this->roundTurnCount($round);
         $firstSpeaker = $this->firstSpeakerForPhase($debate, $round->phase ?? 'opening');
 
         // Even turns (0-indexed): first speaker's turn. Odd turns: second speaker's turn.
@@ -89,13 +114,13 @@ class DebateRoundEngine
      * Check whether a given round (phase) is complete (both sides have spoken).
      * In Sparring Mode, the single round is open-ended and NEVER complete until manually ended.
      */
-    public function isRoundComplete(Round $round): bool
+    public function isRoundComplete(Round $round, ?Debate $debate = null): bool
     {
-        if ($round->debate?->mode === 'sparring' || $round->phase === 'sparring') {
+        if ($round->phase === 'sparring' || $this->isSparringDebate($debate ?? $round->debate)) {
             return false;
         }
 
-        return $round->turns()->count() >= 2;
+        return $this->roundTurnCount($round) >= 2;
     }
 
     /**
@@ -129,21 +154,28 @@ class DebateRoundEngine
      */
     public function isDebateComplete(Debate $debate): bool
     {
-        if ($debate->adjudication()->exists()) {
+        $hasAdjudication = $debate->relationLoaded('adjudication')
+            ? $debate->adjudication !== null
+            : $debate->adjudication()->exists();
+
+        if ($hasAdjudication) {
             return true;
         }
 
-        if ($debate->mode === 'sparring') {
+        if ($this->isSparringDebate($debate)) {
             return false;
         }
 
-        $rounds = $debate->rounds()->get();
+        $rounds = $debate->relationLoaded('rounds')
+            ? $debate->rounds
+            : $debate->rounds()->withCount('turns')->get();
+
         if ($rounds->count() < 3) {
             return false;
         }
 
         foreach ($rounds as $round) {
-            if (! $this->isRoundComplete($round)) {
+            if (! $this->isRoundComplete($round, $debate)) {
                 return false;
             }
         }
@@ -156,10 +188,11 @@ class DebateRoundEngine
      */
     public function currentRound(Debate $debate): ?Round
     {
-        return $debate->rounds()
-            ->orderBy('phase_order')
-            ->get()
-            ->first(fn (Round $round) => ! $this->isRoundComplete($round));
+        $rounds = $debate->relationLoaded('rounds')
+            ? $debate->rounds->sortBy('phase_order')
+            : $debate->rounds()->withCount('turns')->orderBy('phase_order')->get();
+
+        return $rounds->first(fn (Round $round) => ! $this->isRoundComplete($round, $debate));
     }
 
     /**
@@ -167,7 +200,7 @@ class DebateRoundEngine
      */
     public function buildViewState(Debate $debate): array
     {
-        $debate->load(['motion', 'persona', 'rounds.turns.rewrite']);
+        $debate->load(['motion', 'persona', 'adjudication', 'rounds.turns.rewrite']);
 
         $currentRound = $this->currentRound($debate);
         $isComplete = $this->isDebateComplete($debate);

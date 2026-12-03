@@ -39,7 +39,7 @@
 
                 <div class="landing-hero-actions landing-reveal landing-reveal-delay-3">
                     <a href="{{ auth()->check() ? route('dashboard') : route('register') }}" id="btn-start-practice" class="landing-btn-primary">
-                        Begin a Debate Session
+                        Begin a debate session
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
                     </a>
                     <a href="#how-it-works" class="landing-btn-secondary">
@@ -162,7 +162,7 @@
     {{-- How it works --}}
     <section id="how-it-works" class="landing-section landing-container">
         <div class="landing-section-head">
-            <span class="landing-eyebrow">How It Works</span>
+            <span class="landing-eyebrow">How it works</span>
             <h2 class="landing-display landing-section-title">
                 Four steps to your next <span class="landing-text-accent">breakthrough</span>
             </h2>

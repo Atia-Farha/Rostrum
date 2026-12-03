@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Sign In | Rostrum')
+@section('title', 'Sign in | Rostrum')
 
 @section('content')
 

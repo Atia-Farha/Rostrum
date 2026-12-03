@@ -126,10 +126,20 @@ final class Debate extends Model
         // flatten them in memory instead of issuing a new query.
         if ($this->relationLoaded('rounds')) {
             return $this->rounds
-                ->flatMap(fn (Round $round) => $round->relationLoaded('turns')
-                    ? $round->turns
-                    : $round->turns()->get()
-                )
+                ->flatMap(function (Round $round) {
+                    $turns = $round->relationLoaded('turns')
+                        ? $round->turns
+                        : $round->turns()->get();
+
+                    // Bind the already-loaded parent Round so downstream callers
+                    // reading $turn->round (e.g. sortBy or buildTranscript) do not
+                    // trigger an N+1 query per turn.
+                    return $turns->each(function (Turn $turn) use ($round) {
+                        if (! $turn->relationLoaded('round')) {
+                            $turn->setRelation('round', $round);
+                        }
+                    });
+                })
                 ->sortBy(fn (Turn $turn) => [
                     (int) ($turn->round?->phase_order ?? 0),
                     (string) $turn->created_at,

@@ -238,10 +238,12 @@
                                 {{-- The date and the time are wrapped in
                                      one box so the stacked layout cannot
                                      split them across the row. --}}
-                                <span class="surf-cell-date">
-                                    <span>{{ $debate->created_at->format('d M Y') }}</span>
-                                    <span class="surf-cell-sub">{{ $debate->created_at->format('H:i') }}</span>
-                                </span>
+                                <time class="surf-cell-date"
+                                      datetime="{{ $debate->created_at->toIso8601ZuluString() }}"
+                                      data-local-datetime>
+                                    <span data-local-date>{{ $debate->created_at->format('d M Y') }}</span>
+                                    <span class="surf-cell-sub" data-local-time>{{ $debate->created_at->format('H:i') }}</span>
+                                </time>
                             </td>
 
                             <td data-label="Status" class="col-status">

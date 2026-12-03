@@ -120,10 +120,11 @@ class LandingPageTest extends TestCase
         $nav = $this->navBlock($signedIn->getContent());
 
         $this->assertNotNull($nav, 'The landing page should still render a nav bar.');
-        $this->assertStringNotContainsString('app-nav-link', $nav);
-        $this->assertStringNotContainsString('app-nav-links', $nav);
         $this->assertStringNotContainsString('app-account-trigger', $nav);
         $this->assertStringContainsString('app-nav-dashboard', $nav);
+        $this->assertStringNotContainsString(route('history.index'), $nav);
+        $this->assertStringNotContainsString(route('setup'), $nav);
+        $this->assertStringNotContainsString(route('account.index'), $nav);
 
         foreach (['Dashboard', 'New Debate', 'History', 'Settings'] as $label) {
             $this->assertStringNotContainsString(">{$label}\n", $nav);

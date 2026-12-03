@@ -123,6 +123,18 @@
                                  <span class="app-side-text">{{ $item['label'] }}</span>
                              </a>
                         @endforeach
+
+                        @if ($groupLabel === 'Account')
+                            @auth
+                                <form method="POST" action="{{ route('logout') }}" class="app-side-logout-form">
+                                    @csrf
+                                    <button type="submit" class="app-side-link is-danger" @click="sidebarOpen = false">
+                                        {!! $iconSignOut !!}
+                                        <span class="app-side-text">Sign out</span>
+                                    </button>
+                                </form>
+                            @endauth
+                        @endif
                     </div>
                 @endforeach
             </nav>
@@ -140,8 +152,8 @@
         @else
             <div class="app-side-user app-side-user--bottom">
                 <div class="app-side-guest">
-                    <a href="{{ route('login') }}" class="surf-btn surf-btn-outline surf-btn-sm">Sign In</a>
-                    <a href="{{ route('register') }}" class="surf-btn surf-btn-primary surf-btn-sm">Create Account</a>
+                    <a href="{{ route('login') }}" class="surf-btn surf-btn-outline surf-btn-sm">Sign in</a>
+                    <a href="{{ route('register') }}" class="surf-btn surf-btn-primary surf-btn-sm">Create account</a>
                 </div>
             </div>
         @endauth

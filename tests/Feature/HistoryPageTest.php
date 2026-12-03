@@ -55,7 +55,8 @@ class HistoryPageTest extends TestCase
 
         // The sparring tab is the one with records, so the page opens
         // there rather than on an empty tab.
-        $response->assertSee("tab: 'sparring'", false);
+        $response->assertSee('name="tab" value="sparring"', false);
+        $response->assertSee('aria-selected="true"', false);
     }
 
     public function test_the_history_page_does_not_list_another_users_sessions(): void
@@ -180,8 +181,8 @@ class HistoryPageTest extends TestCase
 
         // The page says the record is empty rather than showing an
         // empty table with nothing to explain it.
-        $response->assertSee('No sessions on record');
-        $response->assertSee('Start First Debate');
+        $response->assertSee('No tournament sessions yet');
+        $response->assertSee('Start Tournament Debate');
     }
 
     public function test_an_empty_record_opens_on_the_primary_format(): void
@@ -193,7 +194,7 @@ class HistoryPageTest extends TestCase
         // With nothing on record there is no format to prefer, so the
         // page opens on Tournament — the primary format, and the first
         // tab on the page — rather than on the second one.
-        $response->assertSee("tab: 'tournament'", false);
+        $response->assertSee('name="tab" value="tournament"', false);
     }
 
     // ── Operable without sight of the screen ──────────────────────────────
@@ -222,8 +223,8 @@ class HistoryPageTest extends TestCase
 
         // aria-sort is how the direction reaches a screen reader; the
         // drawn caret only carries it visually.
-        $response->assertSee('aria-sort', false);
-        $response->assertSee("sort === 'newest' ? 'descending'", false);
+        $response->assertSee('aria-sort="descending"', false);
+        $response->assertSee('aria-sort="none"', false);
     }
 
     public function test_the_record_count_is_announced_when_it_changes(): void
@@ -237,7 +238,7 @@ class HistoryPageTest extends TestCase
         // announced rather than being something the reader has to
         // notice.
         $response->assertSee('aria-live="polite"', false);
-        $response->assertSee('x-text="summary()"', false);
+        $response->assertSee('1 session', false);
     }
 
     public function test_the_empty_state_is_a_status_region(): void
@@ -272,7 +273,19 @@ class HistoryPageTest extends TestCase
 
         $response->assertSee('role="tablist"', false);
         $response->assertSee('role="tab"', false);
-        $response->assertSee(':aria-selected', false);
+        $response->assertSee('aria-selected="true"', false);
+    }
+
+    public function test_session_timestamps_expose_iso_utc_for_local_timezone_formatting(): void
+    {
+        $user = User::factory()->create();
+        $debate = $this->createDebateFor($user, $this->createMotion('A timezone-aware motion.'));
+
+        $response = $this->actingAs($user)->get(route('history.index'));
+
+        $response->assertStatus(200);
+        $response->assertSee('datetime="'.$debate->created_at->toIso8601ZuluString().'"', false);
+        $response->assertSee('data-local-datetime', false);
     }
 
     public function test_the_rows_carry_the_facts_the_filters_read(): void

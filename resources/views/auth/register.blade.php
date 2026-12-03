@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Create Account | Rostrum')
+@section('title', 'Create account | Rostrum')
 
 @section('content')
 
@@ -119,7 +119,7 @@
              says what is missing, and the browser's own required-field
              checks catch the rest. The server validates regardless. --}}
         <button type="submit" class="auth-submit">
-            Create Account
+            Create account
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
     </form>

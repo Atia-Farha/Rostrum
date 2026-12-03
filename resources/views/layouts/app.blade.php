@@ -93,14 +93,14 @@
                 {{-- Section links for the landing page (desktop centered) --}}
                 <div class="app-nav-links" id="app-nav-links">
                     <a href="#features" class="app-nav-link">Features</a>
-                    <a href="#how-it-works" class="app-nav-link">How It Works</a>
+                    <a href="#how-it-works" class="app-nav-link">How it works</a>
                     <a href="#scoring" class="app-nav-link">Scoring</a>
                 </div>
 
                 {{-- Single mobile drawer for both section links and auth actions --}}
                 <div class="app-nav-drawer" id="app-nav-drawer" x-show="open" x-cloak x-transition :aria-hidden="!open">
                     <a href="#features" class="app-nav-link" @click="open = false">Features</a>
-                    <a href="#how-it-works" class="app-nav-link" @click="open = false">How It Works</a>
+                    <a href="#how-it-works" class="app-nav-link" @click="open = false">How it works</a>
                     <a href="#scoring" class="app-nav-link" @click="open = false">Scoring</a>
 
                     <div class="app-nav-drawer-divider" aria-hidden="true"></div>
@@ -116,8 +116,8 @@
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
                             </a>
                         @else
-                            <a href="{{ route('login') }}" class="surf-btn surf-btn-outline surf-btn-sm" style="width: 100%; justify-content: center;">Sign In</a>
-                            <a href="{{ route('register') }}" class="surf-btn surf-btn-primary surf-btn-sm" style="width: 100%; justify-content: center;">Create Account</a>
+                            <a href="{{ route('login') }}" class="surf-btn surf-btn-outline surf-btn-sm" style="width: 100%; justify-content: center;">Sign in</a>
+                            <a href="{{ route('register') }}" class="surf-btn surf-btn-primary surf-btn-sm" style="width: 100%; justify-content: center;">Create account</a>
                         @endauth
                     </div>
                 </div>
@@ -134,8 +134,8 @@
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="surf-btn surf-btn-outline surf-btn-sm">Sign In</a>
-                        <a href="{{ route('register') }}" class="surf-btn surf-btn-primary surf-btn-sm">Create Account</a>
+                        <a href="{{ route('login') }}" class="surf-btn surf-btn-outline surf-btn-sm">Sign in</a>
+                        <a href="{{ route('register') }}" class="surf-btn surf-btn-primary surf-btn-sm">Create account</a>
                     @endauth
                 </div>
             </nav>
